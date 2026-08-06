@@ -1,0 +1,169 @@
+---
+title: "Reverse-engineering a locked-down gym database"
+subtitle: "Two SQL queries that replaced an hour of manual record-checking"
+date: 2026-01-01
+categories: [sql, operations]
+---
+
+::: {.metrics}
+<span><strong>~60 min → ~10 min</strong> per run</span><span>SQL Server 2008</span><span>2 production queries</span><span>Thousands of members</span>
+:::
+
+## Problem
+
+Hydepark Gym ran on legacy management software with no reporting layer worth
+the name. To find members running low on prepaid visits, the manager pulled the
+paper sign-in sheets, then looked up each member individually in the system —
+three windows per person — to check their remaining balance and set a flag.
+
+That was **an hour to ninety minutes per pass**, done by hand, across thousands
+of members and thousands of logged visits. Every step was a chance to
+transcribe a number wrong or skip a row.
+
+Failed payments were worse: there was no way to cross-reference check-ins
+against payment records at all. Members with lapsed auto-pay kept training,
+and the problem surfaced reactively, or not at all.
+
+## Data
+
+The system exposed a SQL editor, which was the only usable entry point. It came
+with three constraints that shaped everything after:
+
+- **SQL Server 2008.** No window functions — `SUM() OVER (ORDER BY ...)`,
+  `ROW_NUMBER()`, and CTEs in some contexts were all unavailable.
+- **No schema browser.** No table list, no column explorer, no documentation.
+- **A hard cap of ~200 rows per result set.** Broad scans were not an option;
+  every query had to be narrow enough to land under the ceiling.
+
+So the first task wasn't the business problem. It was finding out what the
+database contained.
+
+```sql
+-- What tables exist?
+SELECT TABLE_NAME
+FROM INFORMATION_SCHEMA.TABLES
+WHERE TABLE_NAME LIKE '%view%';
+
+-- What does a promising one hold?
+SELECT COLUMN_NAME, DATA_TYPE
+FROM INFORMATION_SCHEMA.COLUMNS
+WHERE TABLE_NAME = 'view_CustomerCurrentStatus';
+
+-- Search every table at once for the concept I need
+SELECT t.name AS TableName, c.name AS ColumnName
+FROM sys.tables AS t
+INNER JOIN sys.columns AS c ON t.object_id = c.object_id
+WHERE c.name LIKE '%remaining%'
+ORDER BY TableName;
+```
+
+That last one mattered most. Rather than guessing table names, searching the
+system catalog for columns matching the *concept* let me find where visit
+balances lived without knowing what the vendor had called anything.
+
+The map that emerged: `CustomerMeteredUnit` for visit transactions,
+`PaymentHeader` for dues, and a set of `view_` objects joining customer
+identity, recent check-ins, and account status.
+
+## Approach
+
+**Query 1 — members running out of visits.**
+
+The catch: `CustomerMeteredUnit` stores visit units as cumulative
+transactions, not a current balance. A true remaining count means summing every
+prior row per member — a running total, which is the one thing SQL Server 2008
+makes awkward.
+
+Without window functions, that becomes a correlated subquery: for each row, sum
+everything at or before its date.
+
+```sql
+SELECT
+    v.ID,
+    v.CustName,
+    v.MembershipCategory,
+    (SELECT SUM(c2.Units)
+     FROM CustomerMeteredUnit c2
+     WHERE c2.CustomerID = c.CustomerID
+       AND c2.Date <= c.Date) AS TrueRemaining,
+    c.*
+FROM CustomerMeteredUnit c
+LEFT JOIN view_WebPOSCustInfo v ON c.CustomerID = v.ID
+WHERE c.Date = (
+    SELECT MAX(c3.Date)
+    FROM CustomerMeteredUnit c3
+    WHERE c3.CustomerID = c.CustomerID)
+  AND c.Date > DATEADD(MONTH, -4, GETDATE())
+  AND (
+    SELECT SUM(c2.Units)
+     FROM CustomerMeteredUnit c2
+     WHERE c2.CustomerID = c.CustomerID
+       AND c2.Date <= c.Date) <= 3
+ORDER BY c.Date DESC;
+```
+
+Correlated subqueries scale badly — this one runs per row. At this data volume
+it was fine, and the alternative was no query at all. The four-month window
+does double duty: it's the business-relevant period, and it keeps the result
+under the 200-row cap.
+
+**Query 2 — catching failed payments.**
+
+Different shape of problem. The signal for a lapsed auto-pay isn't in any one
+table; it's the *contradiction between two* — a member still checking in, with
+no payment recorded in over a month.
+
+```sql
+SELECT
+    v.ID, v.CustName, v.MembershipCategory,
+    c.Date AS LastPaymentDate,
+    c.TotalAmount,
+    r.Date AS LastCheckinDate,
+    f.Status
+FROM PaymentHeader c
+LEFT JOIN view_WebPOSCustInfo v        ON c.CustomerID = v.ID
+LEFT JOIN view_CustomerRecentCheckin r ON c.CustomerID = r.CustomerID
+LEFT JOIN view_CustomerCurrentStatus f ON f.CustomerID = r.CustomerID
+WHERE c.Date = (
+    SELECT MAX(c2.Date)
+    FROM PaymentHeader c2
+    WHERE c2.CustomerID = c.CustomerID)
+  AND v.MembershipCategory = 'DRAFT'
+  AND c.TotalAmount > 60
+  AND c.Date <= DATEADD(DAY, -31, GETDATE())
+  AND r.Date >= DATEADD(DAY, -31, GETDATE())
+ORDER BY r.Date;
+```
+
+The `TotalAmount > 60` filter separates membership dues from incidental
+purchases, so a member who bought a protein bar last week doesn't read as
+having paid.
+
+## Outcome
+
+**The low-visit check dropped from roughly an hour to about ten minutes** — one
+query returning every workout-card member at three or fewer visits remaining,
+with the true balance already computed next to their name and ID. No paper
+cross-referencing, no per-member window-opening, and no arithmetic done by
+hand, which removed the error surface along with the time.
+
+**The payment query turned a reactive problem into a proactive one.** The
+manager's assessment of it was "very helpful" — it surfaced a category of
+issue that previously had no detection method at all, only eventual discovery.
+
+The broader result is the one I'd argue for: **the constraints were the
+interesting part.** No schema, no modern SQL, no room to scan. Every one of
+those pushed toward a specific technique — catalog queries instead of a
+browser, correlated subqueries instead of window functions, tight date filters
+instead of broad pulls. The work was less about writing SQL than about finding
+what was still possible inside a system that had been designed not to be
+queried.
+
+## Next steps
+
+- **Migrate off 2008.** Window functions would replace both correlated
+  subqueries and remove the per-row cost entirely.
+- **Schedule it.** These still run ad hoc. A stored view or scheduled report
+  would remove the last manual step — remembering to run them.
+- **Add an expiration query.** Membership end dates are the third thing being
+  checked by hand, and the same pattern applies.

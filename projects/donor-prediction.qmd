@@ -1,0 +1,157 @@
+---
+title: "Finding the donors most likely to give again"
+subtitle: "A two-stage model that turns a loss-making mail campaign into a profitable one"
+date: 2025-08-01
+categories: [classification, regression, nonprofit]
+---
+
+::: {.metrics}
+<span><strong>0.9717</strong> ROC AUC</span><span><strong>−$0.55 → $9.40</strong> per contact, validation</span><span>6,002 records</span><span>Gradient Boosting</span>
+:::
+
+## Problem
+
+A nonprofit runs direct mail campaigns to prior donors. The arithmetic doesn't
+work:
+
+- Response rate: **~10%**
+- Average donation from a responder: **$14.50**
+- Cost per mailing: **$2.00**
+
+That's `$14.50 × 0.10 − $2.00 = −$0.55` per contact. **Mailing everyone loses
+55 cents a head**, every time, by design. The campaign only becomes profitable
+if you can tell in advance who is likely to give.
+
+Two questions, then, not one. Who will donate — and how much will they give?
+The first decides who gets mailed. The second decides what to budget and how to
+tailor the ask.
+
+## Data
+
+6,002 donor records across 20 attributes: region, household demographics,
+wealth and income indicators, and prior giving history. No missing values, no
+duplicate rows.
+
+`ID` was dropped as an identifier. `sex` was dropped for near-zero correlation
+with both targets — a variable that carries no signal but adds a split
+dimension is noise the tree models will happily overfit to.
+
+**One property of this sample shapes how the results below should be read.**
+The data was weighted-sampled to roughly 50% donors and 50% non-donors, against
+a real-world response rate near 10%. That's standard practice for training a
+classifier — it stops the model from learning to predict "no" every time — but
+it means the validation set is about five times denser in donors than the
+population the model would actually be deployed against. The consequences are
+spelled out alongside the profit figures below.
+
+An IQR scan surfaced outliers across most giving variables — 511 in `gifl`,
+496 in `lag`, 340 in `gifdol`. Whether to cap them turned into one of the
+project's more instructive decisions.
+
+## Approach
+
+**Two models in sequence.** A classifier predicts *whether* someone donates.
+A regressor, trained only on actual donors, predicts *how much*. Splitting the
+problem this way avoids forcing one model to learn both a mostly-zero
+distribution and a continuous amount at the same time.
+
+Three families at each stage — a linear baseline, Random Forest, and Gradient
+Boosting — with `StandardScaler` applied and a stratified train/validation
+split.
+
+**Classification**
+
+| Model | ROC AUC | Accuracy | False pos | False neg |
+|---|---|---|---|---|
+| Logistic Regression | — | 0.84 | — | — |
+| Random Forest | 0.9600 | 0.90 | 63 | 62 |
+| **Gradient Boosting** | **0.9717** | **0.91** | 69 | 43 |
+
+Gradient Boosting won on AUC, and the shape of its errors is the more useful
+detail: it trades 6 extra false positives for 19 fewer false negatives. For
+this problem that's the right trade. A false positive wastes $2.00 on a
+mailing. A false negative forfeits a $14.50 donation. Those costs differ by
+more than 7x, so a model that leans toward over-inclusion is worth more than
+its accuracy alone suggests.
+
+**Regression** (donors only)
+
+| Model | RMSE | MAE | R² |
+|---|---|---|---|
+| Linear Regression | 1.36 | 0.98 | 0.55 |
+| Random Forest | 1.31 | 0.94 | 0.59 |
+| **Gradient Boosting** | **1.21** | **0.85** | **0.65** |
+
+## Findings
+
+**Prior gift amount was the strongest predictor, and its linear correlation
+hid that.** The `gifa` histogram showed clear separation between donors and
+non-donors, but the correlation coefficient was unremarkable — a signature of a
+non-linear relationship. That read predicted the model ranking before any
+model was fit: tree-based methods should beat logistic regression, and they
+did, by 7 accuracy points.
+
+**Hyperparameter tuning made the model worse.** `GridSearchCV` dropped Gradient
+Boosting's AUC from 0.9717 to 0.9690. The tuned model is the one the
+methodology says to use; the untuned one performed better on held-out data, so
+that's the one I kept.
+
+**Capping outliers also made it worse.** Winsorizing at the 99th percentile
+looked prudent given the outlier counts, but confusion matrices and RMSE both
+degraded with it applied, so it came out. In giving data, the extreme values
+are frequently the most valuable donors rather than data errors — trimming the
+tail removes signal, not noise.
+
+Both decisions point the same way: the conventional step was tested, measured,
+and rejected on evidence.
+
+**The profit curve locates the cut-off.**
+
+![Cumulative profit by number of contacts mailed, Random Forest vs Gradient Boosting.](images/profit-curve.png){fig-alt="Two cumulative profit curves rising to a peak then declining, with Gradient Boosting peaking slightly higher."}
+
+Ranking contacts by predicted probability and accumulating profit down the list
+produces a curve that rises, peaks, and falls. The peak is the decision.
+
+**Mailing the top 758 contacts — a probability threshold of 0.2493 — maximizes
+projected profit at $7,124**, against $7,061 for Random Forest at 746 contacts.
+Per contact, that moves the campaign from **−$0.55 under mass mailing to $9.40
+under the model.**
+
+::: {.callout-note}
+### On the size of that number
+
+These figures come from a validation set that is ~50% donors, while the real
+response rate is ~10%. The classifier's *ranking* is unaffected by this — ROC
+AUC is rank-based, and 0.9717 would hold — but the profit figures are inflated,
+because a real top-758 list would contain substantially fewer actual donors
+than this one does.
+
+Correcting for it means recalibrating the predicted probabilities by the ratio
+of sampling odds to population odds before computing the curve. The direction
+of the result survives: the model still converts a structurally unprofitable
+campaign into a profitable one, since the mass-mailing baseline is negative by
+construction. The magnitude would come down. Producing that corrected figure is
+the first item below, and it's the number I'd want before recommending this to
+a client.
+:::
+
+## Next steps
+
+- **Correct for the oversampling.** Recalibrate probabilities against the 10%
+  base rate and regenerate the profit curve. Until that's done, the dollar
+  figures are directionally right and numerically optimistic.
+- **Use predicted amounts instead of a flat average.** The profit curve assumes
+  $14.50 for every donor. The regressor already predicts individual amounts —
+  feeding those in would sharpen the optimum, and likely shift it, since
+  high-value donors aren't evenly distributed across the probability ranking.
+- **Run SHAP on the final classifier.** Feature importance would tell the
+  nonprofit *which* donor attributes drive the score, which is what turns a
+  ranked list into a targeting strategy.
+- **Test XGBoost and LightGBM.** Only three model families were compared, and
+  the two strongest were both gradient-boosted.
+
+---
+
+::: {.metrics}
+<span><a href="https://github.com/YOUR-USERNAME/REPO">Notebook on GitHub</a></span><span>Coursework</span>
+:::

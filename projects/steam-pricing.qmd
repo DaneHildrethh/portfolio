@@ -1,0 +1,139 @@
+---
+title: "Does price predict success on Steam?"
+subtitle: "Three definitions of success, three different answers"
+date: 2025-11-01
+categories: [games, eda, python]
+---
+
+::: {.metrics}
+<span><strong>134,206</strong> games examined</span><span><strong>44,494</strong> analyzable</span><span>Pandas · Seaborn</span><span>Kaggle</span>
+:::
+
+## Problem
+
+Steam pricing advice is mostly folklore. Price low to reduce friction, or price
+high to signal quality — both are common, and both are asserted rather than
+measured.
+
+The question seemed simple: **does a game's price predict how well it does?**
+
+It turned out not to be one question. "Success" can mean how many people bought
+it, how much those people liked it, or how critics rated it. Those are three
+different variables, and price relates to each of them differently — which is
+the actual finding.
+
+## Data
+
+The Fronkon Games Steam dataset (Kaggle) — 134,206 titles with price, review
+counts, estimated ownership bands, genre, and Metacritic scores.
+
+**The cleaning removed two thirds of it, and that's the main limitation of
+everything below.**
+
+| Filter | Removed |
+|---|---|
+| `estimated_owners` of `0 - 0` | 31,817 |
+| No genre assigned | 8,433 |
+| Fewer than 20 total reviews | remainder |
+| **Analyzable** | **44,494** |
+
+Those cuts were necessary — a game with no owners and no reviews supports no
+inference about how it performed. But they mean this is a **survivorship
+sample**. The titles that failed most completely are the ones excluded, so
+every result here describes games that achieved at least minimal visibility,
+not the catalog as a whole.
+
+Two further constraints worth stating plainly. `estimated_owners` is a
+third-party estimate given as a range, which I collapsed to its midpoint — a
+coarse measure with real error. And Metacritic covers only **9.3% of the
+analyzable set** (4,124 games), dropping to 33 games in the `$30+` bucket,
+where confidence intervals widen accordingly.
+
+Prices were bucketed into Free, `$0.01–5`, `$5–15`, `$15–30`, and `$30+`. The
+distribution is itself informative:
+
+| Bucket | Games | Share |
+|---|---|---|
+| Free | 5,958 | 13.4% |
+| $0.01–5 | 24,769 | 55.7% |
+| $5–15 | 11,236 | 25.3% |
+| $15–30 | 2,166 | 4.9% |
+| $30+ | 365 | 0.8% |
+
+## Approach
+
+Descriptive comparison across price buckets on three outcome measures:
+estimated ownership, player review score (positive ÷ total), and Metacritic.
+
+The obvious confound is genre — if expensive games are disproportionately
+Action titles from large studios, any price effect might just be a genre
+effect. So every comparison was repeated within the top eight primary genres
+before drawing conclusions.
+
+Ownership is plotted on a log scale throughout. The spread between buckets runs
+to an order of magnitude, and a linear axis flattens everything below the top
+bar into indistinguishable noise.
+
+## Findings
+
+**Ownership is U-shaped, not linear.**
+
+![Median estimated owners by price bucket, log scale.](images/owners-by-price.png){fig-alt="Bar chart showing estimated owners by price bucket on a log scale, with Free and $30+ high and $0.01-5 lowest."}
+
+Free games perform well. `$30+` performs best, by roughly an order of magnitude
+over the bottom. And the worst-performing band is `$0.01–5` — which contains
+**55.7% of the entire analyzable catalog**.
+
+The most crowded price point on Steam is also the least successful one. Whether
+cheap pricing causes poor reach or is chosen by projects already unlikely to
+reach far, the data can't say. But it argues against pricing low as a strategy
+for visibility, which is the more common piece of folklore.
+
+The pattern holds within genre, so it isn't purely a composition artifact:
+
+![Estimated owners by price bucket within genre.](images/owners-by-price-genre.png){fig-alt="Grouped bar chart showing the same U-shaped pattern repeated within each of eight genres."}
+
+Action and Adventure both show the U clearly. RPG is notably flatter — RPG
+titles perform comparably across every price point, which sets them apart from
+every other genre in the set.
+
+**Player sentiment is nearly independent of price.**
+
+![Median review score percentage by price bucket.](images/review-score-by-price.png){fig-alt="Bar chart showing review score percentage roughly flat across price buckets, with $30+ lowest."}
+
+Every bucket lands between 70% and 81% positive. There is no meaningful climb
+with price — and `$30+` is the **lowest** of the five. Paying more does not
+predict liking it more.
+
+**Critics disagree with players.**
+
+![Median Metacritic score by price bucket.](images/metacritic-by-price.png){fig-alt="Bar chart showing Metacritic scores rising steadily from about 72 to about 80 as price increases."}
+
+Metacritic rises steadily with price, from roughly 72 in the `$0.01–5` band to
+about 80 at `$30+`. So as price increases, professional scores go **up** while
+player review percentages go **down**.
+
+That divergence is the most interesting result in the project. Critical
+evaluation and player satisfaction are not measuring the same thing at the
+premium end — plausibly because expectations scale with price, and a $60 game
+is graded by its buyers against a standard a $3 game never faces. The `$30+`
+Metacritic figure rests on only 33 games, so the size of the gap is uncertain;
+the direction is consistent across the better-populated buckets.
+
+## Next steps
+
+- **Recover the excluded two thirds.** The 31,817 zero-owner games are the
+  population the original question most needs. Answering it properly means
+  treating visibility as an outcome rather than a filter.
+- **Separate release year from price.** Older games have had longer to
+  accumulate owners and have usually been discounted, so year is confounded
+  with both variables and isn't controlled for here.
+- **Test the expectations hypothesis directly.** If the critic-player gap comes
+  from price-scaled expectations, review sentiment should drop measurably after
+  a discount. Review timestamps against price history would show it.
+
+---
+
+::: {.metrics}
+<span><a href="https://github.com/YOUR-USERNAME/REPO">Notebook on GitHub</a></span><span>Fronkon Games dataset · Kaggle</span>
+:::

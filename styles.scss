@@ -1,0 +1,234 @@
+/*-- scss:defaults --*/
+
+// Palette derived from viridis, the default scientific colormap —
+// desaturated and warmed so it reads as printed atlas, not Jupyter output.
+$ink:        #16201c;
+$ink-soft:   #4a5751;
+$paper:      #ecefe9;
+$raised:     #f8faf6;
+$rule:       #c7cdc2;
+$viridian:   #2e6b57;
+$viridian-d: #1f4b3d;
+$goldenrod:  #c99a2e;
+
+$display-face: "Bricolage Grotesque", system-ui, sans-serif;
+$body-face:    "Source Serif 4", Georgia, serif;
+$mono-face:    "IBM Plex Mono", ui-monospace, monospace;
+
+// Bootstrap variable overrides
+$body-bg:                $paper;
+$body-color:             $ink;
+$link-color:             $viridian-d;
+$link-hover-color:       $goldenrod;
+$font-family-sans-serif: $body-face;
+$font-family-monospace:  $mono-face;
+$headings-font-family:   $display-face;
+$headings-font-weight:   800;
+$font-size-base:         1.0625rem;
+$line-height-base:       1.65;
+$border-radius:          2px;
+
+$navbar-bg:              $paper;
+$navbar-fg:              $ink;
+$code-bg:                $raised;
+$code-color:             $viridian-d;
+$table-border-color:     $rule;
+
+/*-- scss:rules --*/
+
+/* ---------- Type scale ---------- */
+
+h1, h2, h3, h4 {
+  font-family: $display-face;
+  letter-spacing: -0.022em;
+  line-height: 1.12;
+}
+
+h1.title {
+  font-size: clamp(2.1rem, 5vw, 3.1rem);
+  margin-bottom: 0.35rem;
+}
+
+h2 {
+  font-size: 1.45rem;
+  font-weight: 600;
+  margin-top: 2.75rem;
+  padding-top: 0.85rem;
+  border-top: 1px solid $rule;
+}
+
+h3 {
+  font-size: 1.1rem;
+  font-weight: 600;
+  margin-top: 1.75rem;
+}
+
+p, li { font-family: $body-face; }
+
+.lede {
+  font-size: 1.2rem;
+  line-height: 1.55;
+  color: $ink-soft;
+  max-width: 34em;
+}
+
+/* ---------- Signature: the metric strip ----------
+   Real headline numbers from the analysis, set like a plot
+   annotation. Same treatment on cards and case-study headers. */
+
+.metrics {
+  font-family: $mono-face;
+  font-size: 0.775rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: $ink-soft;
+  border-top: 1px solid $rule;
+  padding-top: 0.5rem;
+  margin-top: 0.9rem;
+}
+
+.metrics strong {
+  font-weight: 500;
+  color: $goldenrod;
+  filter: saturate(0.9) brightness(0.85);
+}
+
+.metrics span::after {
+  content: "·";
+  margin: 0 0.5rem;
+  color: $rule;
+}
+
+.metrics span:last-child::after { content: ""; margin: 0; }
+
+/* ---------- Eyebrow tags: domain · method ---------- */
+
+.eyebrow {
+  font-family: $mono-face;
+  font-size: 0.7rem;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: $viridian;
+  margin-bottom: 0.4rem;
+  display: block;
+}
+
+/* ---------- Project rows (index) ---------- */
+
+.project-row {
+  display: block;
+  padding: 1.6rem 0 1.4rem;
+  border-top: 1px solid $rule;
+  text-decoration: none;
+  color: inherit;
+  position: relative;
+  transition: padding-left 0.18s ease;
+}
+
+.project-row:last-of-type { border-bottom: 1px solid $rule; }
+
+.project-row h3 {
+  margin: 0;
+  font-size: 1.55rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  transition: color 0.18s ease;
+}
+
+.project-row p {
+  margin: 0.4rem 0 0;
+  color: $ink-soft;
+  max-width: 46em;
+}
+
+.project-row::before {
+  content: "";
+  position: absolute;
+  left: -1.1rem;
+  top: 1.75rem;
+  width: 0;
+  height: 2px;
+  background: $goldenrod;
+  transition: width 0.18s ease;
+}
+
+.project-row:hover { padding-left: 0.5rem; }
+.project-row:hover h3 { color: $viridian-d; }
+.project-row:hover::before { width: 0.7rem; }
+
+/* ---------- Chrome ---------- */
+
+.navbar {
+  border-bottom: 1px solid $rule;
+  font-family: $mono-face;
+  font-size: 0.82rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.navbar-brand {
+  font-family: $display-face;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  text-transform: none;
+  font-size: 1.15rem;
+}
+
+#quarto-margin-sidebar,
+#TOC {
+  font-family: $mono-face;
+  font-size: 0.76rem;
+  letter-spacing: 0.02em;
+}
+
+.sidebar nav[role="doc-toc"] > h2 {
+  border-top: none;
+  font-family: $mono-face;
+  font-size: 0.7rem;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: $viridian;
+  margin-top: 0;
+}
+
+pre.sourceCode,
+div.sourceCode {
+  border: 1px solid $rule;
+  background: $raised;
+  font-size: 0.84rem;
+}
+
+blockquote {
+  border-left: 2px solid $goldenrod;
+  padding-left: 1.1rem;
+  color: $ink-soft;
+  font-style: normal;
+}
+
+table { font-family: $mono-face; font-size: 0.85rem; }
+
+figcaption {
+  font-family: $mono-face;
+  font-size: 0.75rem;
+  color: $ink-soft;
+  letter-spacing: 0.02em;
+}
+
+.footer { border-top: 1px solid $rule; font-family: $mono-face; font-size: 0.78rem; }
+
+/* ---------- Quality floor ---------- */
+
+a:focus-visible,
+.project-row:focus-visible {
+  outline: 2px solid $goldenrod;
+  outline-offset: 3px;
+}
+
+@media (max-width: 600px) {
+  .project-row h3 { font-size: 1.28rem; }
+  .metrics { font-size: 0.71rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
+}

@@ -1,0 +1,160 @@
+---
+title: "Predicting student attrition before it happens"
+subtitle: "Random Forest classification on the Open University Learning Analytics Dataset"
+date: 2026-04-01
+categories: [classification, education, python]
+---
+
+::: {.metrics}
+<span><strong>88.9%</strong> accuracy</span><span><strong>+18.9 pts</strong> over benchmark</span><span>32,593 records</span><span>Python · scikit-learn</span>
+:::
+
+## Problem
+
+Online courses lose students quietly. By the time someone formally withdraws,
+the disengagement has usually been visible in their behavior for weeks — but
+nobody is watching the right signal, and the intervention window has closed.
+
+The scale of the problem in this dataset is the reason it's worth solving:
+**52.8% of student-course records ended in failure or withdrawal.** Withdrawals
+alone accounted for 31.2%.
+
+A published study on the same data — Al-Azazi & Ghurab (2023) — used an
+ANN-LSTM on clickstream data and reported roughly 70% accuracy. That gave us
+both a bar to clear and a question worth asking: was the deep architecture
+buying anything a simpler model couldn't?
+
+## Data
+
+The Open University Learning Analytics Dataset — anonymized records across five
+tables, joined to one row per student-course enrollment.
+
+| Source table | What it carries |
+|---|---|
+| `studentInfo` | Demographics, prior education, final result |
+| `studentRegistration` | Registration and unregistration dates |
+| `studentVle` | Daily click counts per learning resource |
+| `studentAssessment` | Scores and submission records |
+| `assessments` | Assessment type and weighting |
+
+**The join had to be built carefully.** Anchoring on `studentInfo` and
+left-joining the aggregated VLE data preserved all 32,593 records — an inner
+join would have silently dropped exactly the students who never logged in,
+which is the population the model most needs to see. Null click counts were
+filled with 0, because in this schema a null means no activity, not missing
+data.
+
+The same reasoning applied to assessments. **6,750 students had no assessment
+record at all**, most of them withdrawals who left before any graded work came
+due. Rather than drop them, we kept them with an average score of 0 and flagged
+them with a `no_assessment_record` indicator — the absence of graded work is
+itself a strong risk signal, and discarding it would have thrown away the
+clearest cases.
+
+**Target:** `at_risk`, a binary flag for a final result of Fail or Withdrawn.
+
+**Features (16):** `total_clicks`, `registration_latency`, four assessment
+score averages (overall, TMA, CMA, Exam), `non_submission_rate`,
+`no_assessment_record`, `studied_credits`, `num_of_prev_attempts`, and
+demographic context — gender, highest education, IMD band, age band,
+disability, presentation.
+
+## Approach
+
+Two models, deliberately, so the comparison meant something.
+
+**Decision Tree (baseline).** Interpretable, and it establishes whether the
+signal exists before adding complexity. Tuned with `GridSearchCV` over depth,
+leaf size, split criterion, and class weighting — 5-fold cross-validation
+scored on weighted F1.
+
+**Random Forest (optimized).** Same cross-validation scheme, but the full grid
+ran to 108 combinations and was taking too long to iterate on, so I switched to
+`RandomizedSearchCV` sampling 20 combinations. Even then, tuning took about 12
+minutes per run.
+
+```python
+rf_param_grid = {
+    'n_estimators':     [100, 200, 500],
+    'max_depth':        [10, 20, None],
+    'max_features':     ['sqrt', 'log2'],
+    'min_samples_leaf': [1, 5, 10],
+    'class_weight':     ['balanced_subsample', None]
+}
+
+rf_random = RandomizedSearchCV(
+    RandomForestClassifier(random_state=42),
+    rf_param_grid, n_iter=20, cv=5,
+    scoring='f1_weighted', n_jobs=-1, random_state=42
+)
+```
+
+**On class imbalance:** rather than resampling, I put `class_weight` into the
+search grid and let cross-validation decide whether reweighting helped, then
+stratified the 80/20 split so both sets preserved the base rate. Weighted F1 as
+the scoring metric kept the search from optimizing into the majority class.
+
+## Findings
+
+**Random Forest reached 88.9% accuracy, 18.9 percentage points above the
+ANN-LSTM benchmark.**
+
+| Model | Accuracy | Precision | Recall | F1 |
+|---|---|---|---|---|
+| Decision Tree (baseline) | 86.8% | 89.4% | 85.1% | 86.8% |
+| Random Forest (optimized) | 88.9% | 91.1% | 87.4% | 88.9% |
+| ANN-LSTM, Al-Azazi & Ghurab (2023) | ~70.0% | — | — | — |
+
+The deep architecture wasn't buying accuracy here. That matters practically: a
+Random Forest is faster to train, cheaper to run, and legible to the advisors
+who'd have to act on its output.
+
+**The two-point gain over the baseline is 56 students.** The Random Forest
+produced 292 false negatives against the Decision Tree's 348 — meaning 56
+at-risk students per cohort who get support under one model and are missed
+entirely under the other. Small margins in the metrics table are not small in
+the population they describe.
+
+**Feature importance told the more useful story.** The Decision Tree leaned on
+`total_clicks` for 52.3% of its importance, branching on click volume before
+considering anything else. The Random Forest distributed the weight far more
+evenly:
+
+- `total_clicks` alone — 27.1%
+- Assessment scores combined — ~50.2%
+- Demographic and contextual variables — ~22.7%
+
+That redistribution is the argument for multi-source features. No single
+assessment dominates; it's the accumulating pattern that carries the signal,
+and the ensemble found interactions the single tree collapsed into one variable.
+
+**Two findings ran against expectation.** Registration timing was nearly
+worthless as a predictor (0.048 importance in the Random Forest, 0.004 in the
+Decision Tree) — and withdrawn students had actually registered *earliest*, at
+78 days before start. Early registration signals intention, not commitment.
+
+And the engagement gap was blunt: students who passed averaged around 1,922
+clicks, students who failed 652, students who withdrew 314. **Below roughly 650
+total clicks, outcomes skew heavily toward failure or withdrawal** — a
+threshold an institution could act on without any model at all.
+
+The practical implication: this needs no new infrastructure. Click counts and
+assessment scores are already logged by every VLE by default.
+
+## Next steps
+
+- **Time-window the model.** Accuracy at end-of-course is the wrong measure —
+  what matters is how early in the term the model reaches usable accuracy,
+  because that's the size of the intervention window.
+- **Tune for recall over accuracy.** A false positive costs an advisor an
+  unnecessary check-in. A false negative costs a student. Those are not
+  symmetric, and the current threshold treats them as if they were.
+- **Test for equity, not just accuracy.** IMD band carried independent signal.
+  Whether students from lower bands need a different intervention — rather than
+  just an earlier one — is a question the model raises but doesn't answer.
+
+---
+
+::: {.metrics}
+<span>Coursework · ADTA 5340</span><span><a href="https://github.com/YOUR-USERNAME/REPO">Notebook on GitHub</a></span>
+:::
