@@ -1,16 +1,16 @@
 ---
 title: "Dane Hildreth"
-subtitle: "Data analyst working in games and entertainment"
+subtitle: "Data analyst with a background in game and television production"
 toc: false
 page-layout: full
 anchor-sections: false
 ---
 
 ::: {.lede}
-I build models and pipelines for the places where audience behavior is the
-product — player telemetry, engagement data, production workflows. Trained in
-analytics, with years of visual design behind it, so the findings arrive
-legible.
+I'm finishing an MS in Advanced Data Analytics. Before that I worked in game
+and television production, doing UI design and art direction.
+
+The projects below are from schooling, personal interest, and even professional experiences. I aim to produce results that are actionable and informative with my work.
 :::
 
 <br>
@@ -21,9 +21,9 @@ legible.
 <a class="project-row" href="projects/oulad-attrition.html">
   <span class="eyebrow">Education · Classification</span>
   <h3>Predicting student attrition before it happens</h3>
-  <p>A Random Forest on 32,593 online-learning records, beating a published
-  ANN-LSTM benchmark by 18.9 points. The two-point gain over the simpler
-  baseline works out to 56 additional at-risk students caught per cohort.</p>
+  <p>A Random Forest on 32,593 online course records, 18.9 points more accurate
+  than the published ANN-LSTM benchmark. The two point gain over the simpler
+  baseline comes out to 56 more at-risk students caught per cohort.</p>
   <div class="metrics">
     <span><strong>88.9%</strong> accuracy</span><span><strong>+18.9 pts</strong> over benchmark</span><span>Random Forest</span>
   </div>
@@ -32,9 +32,9 @@ legible.
 <a class="project-row" href="projects/sql-automation.html">
   <span class="eyebrow">Operations · SQL</span>
   <h3>Reverse-engineering a locked-down gym database</h3>
-  <p>A legacy system with no schema browser, no window functions, and a 200-row
-  result cap. Mapping it through system catalog queries turned an hour of
-  manual record-checking into a ten-minute pull.</p>
+  <p>The database had no schema browser, no window functions, and a 200-row limit
+  on results. I mapped it using system catalog queries, then wrote two reports
+  that replaced about an hour of manual record checking each week.</p>
   <div class="metrics">
     <span><strong>~60 min → ~10 min</strong></span><span>SQL Server 2008</span><span>2 production queries</span>
   </div>
@@ -43,9 +43,9 @@ legible.
 <a class="project-row" href="projects/steam-pricing.html">
   <span class="eyebrow">Games · Exploratory analysis</span>
   <h3>Does price predict success on Steam?</h3>
-  <p>Ownership follows a U-curve across price, and the most crowded band on the
-  platform is the worst-performing one. Critic scores and player sentiment move
-  in opposite directions at the premium end.</p>
+  <p>Ownership does not rise steadily with price. It dips in the middle, and the
+  price range holding most of the catalog performs worst. Critic scores and
+  player scores also disagree with each other as price goes up.</p>
   <div class="metrics">
     <span><strong>134,206</strong> titles</span><span>Pandas · Seaborn</span><span>Kaggle</span>
   </div>
@@ -54,9 +54,9 @@ legible.
 <a class="project-row" href="projects/housing-market.html">
   <span class="eyebrow">Real estate · Regression</span>
   <h3>What actually drives home sale prices?</h3>
-  <p>Five hypothesis tests across 20,437 sales, all significant at α = .05 — and
-  two of them meaningless. At this sample size, significance stops being evidence
-  of importance, and effect size is the only thing that separates them.</p>
+  <p>Five hypothesis tests on 20,437 sales. All five came back significant, but two
+  of the variables explain almost none of the price. With a sample this large,
+  effect size is the only way to tell which results matter.</p>
   <div class="metrics">
     <span><strong>R² = 0.578</strong></span><span><strong>+227%</strong> waterfront premium</span><span>ANOVA · regression</span>
   </div>
@@ -65,9 +65,9 @@ legible.
 <a class="project-row" href="projects/donor-prediction.html">
   <span class="eyebrow">Nonprofit · Classification</span>
   <h3>Finding the donors most likely to give again</h3>
-  <p>A direct mail campaign that loses 55 cents per contact by design. A two-stage
-  Gradient Boosting model ranks 6,002 prior donors and locates the exact cut-off
-  where mailing one more person starts costing money.</p>
+  <p>Mailing every donor loses 55 cents per contact. A two-stage Gradient Boosting
+  model ranks 6,002 past donors and finds the point where mailing one more person
+  starts losing money.</p>
   <div class="metrics">
     <span><strong>0.9717</strong> ROC AUC</span><span><strong>758</strong>-contact optimum</span><span>Gradient Boosting</span>
   </div>

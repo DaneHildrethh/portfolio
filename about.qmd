@@ -5,37 +5,20 @@ anchor-sections: false
 ---
 
 ::: {.lede}
-Most analysis fails at the last step. The model is sound, the finding is real,
-and nobody acts on it — because it arrived as a table of coefficients addressed
-to someone who needed a decision. I work on both halves of that problem.
+I work at the intersection of creative production, data, and design. In practice, I've shipped mobile and PC games, built data pipelines, and most recently joined CatFace as a Production Assistant, supporting content production for YouTube channels with over 28 million subscribers.
 :::
 
 ## Background
 
-I came to analytics from production. Before the degree I was directing UI/UX on
-a shipped game — [Silent Hill: Ascension] — and before that working in
-television development, where the job was turning a large amount of ambiguous
-material into something a room could make a decision about. That turns out to
-be most of what analytics is.
-
-What the production background actually gives me is a sense of which questions
-are worth asking. Working alongside the people who receive a finding — the
-designers, the producers, the managers who have to do something on Monday —
-makes it obvious how much analysis is technically correct and practically
-inert. The [OULAD attrition model](projects/oulad-attrition.qmd) reached 88.9%
-accuracy; the part worth reporting was that the two-point gain over the
-baseline meant 56 more students getting help. The
-[gym database work](projects/sql-automation.qmd) was two SQL queries; what
-mattered was that a manager stopped spending an hour a week cross-referencing
-paper sign-in sheets by hand.
+I came to analytics from production. Before I began my Master's degree in Data Analytics I worked in production and visual design on multiple shipped games including Silent Hill: Ascension, and Merchant Heroes. During this time I also worked in television development. That job was mostly taking a large pile of unclear material and turning it into something a room could decide on, which translated well to how I approach data.
 
 I'm finishing an MS in Advanced Data Analytics at the University of North Texas
-Summer 2027, and I still take freelance illustration and motion work. The
-drawing isn't a separate hobby I'm apologizing for — it's the same skill as
-building a chart someone can read at a glance, applied to a different surface.
+In Spring 2028. I also still take freelance illustration and motion graphics work. For me, that
+isn't a separate hobby but rather the same skill as building a
+chart someone can read at a glance, just in a different field.
 
-[STATUS LINE — e.g. "Currently looking for analytics roles in games and
-entertainment." Or delete this line entirely.]
+I'm currently looking for analytics roles in games and
+entertainment.
 
 ## What I work with
 
@@ -44,11 +27,7 @@ entertainment." Or delete this line entirely.]
 | **Languages** | Python, SQL |
 | **Analysis** | pandas, scikit-learn, NumPy, statistical testing (ANOVA, regression, effect sizes) |
 | **Visualization** | Matplotlib, Seaborn |
-| **Databases** | SQL Server, including legacy environments |
+| **Databases** | SQL Server, including older versions with limited features |
 | **Also** | Excel, Git, Blender, Adobe Creative Cloud |
 
-## Elsewhere
 
-- [LinkedIn](https://linkedin.com/in/dane-hildreth/)
-- [Résumé](resume.pdf)
-- [Email](mailto:dhildreth00@gmail.com)

@@ -11,19 +11,20 @@ categories: [regression, anova, excel, real-estate]
 
 ## Problem
 
-"Location, location, location" is the received wisdom on home prices, and it's
-useless as guidance — it names a category, not a magnitude. Which specific
-property attributes move price, and by how much?
+"Location, location, location" is the standard answer on home prices and it is
+not useful as guidance. It names a category without giving you a number. So
+which property attributes actually move price, and by how much?
 
-This analysis takes 20,437 residential sales and applies formal hypothesis
-testing to the question. Not just which variables correlate with price, but
-which differences are large enough to matter.
+This takes 20,437 residential sales and runs formal hypothesis tests on the
+question. Not just which variables correlate with price, but which differences
+are big enough to matter.
 
-**One caveat belongs at the top rather than the bottom:** the dataset carries
-no geographic variables — no zip code, no school district. So this analysis
-cannot evaluate the cliché it opens with. What it can do is quantify what the
-*structural* attributes of a property contribute, holding location aside
-entirely.
+One thing belongs up front rather than at the end. This dataset has no
+geographic variables. No zip code, no school district. So the analysis cannot
+evaluate the saying it starts with. What it can do is quantify what the
+structural attributes of a property contribute, with location set aside.
+
+The whole analysis was done in Excel.
 
 ## Data
 
@@ -31,22 +32,22 @@ entirely.
 
 | | |
 |---|---|
-| Price range | $75,000 – $7,700,000 |
+| Price range | $75,000 to $7,700,000 |
 | Mean sale price | $547,891 |
 | Waterfront properties | 138 (0.68%) |
 | Renovated properties | 845 (4.1%) |
 
-**Preparation decisions:**
+Preparation decisions:
 
-- `view` arrived in mixed text/numeric format and was standardized to integer.
-  Blanks were recoded as 0 — in this schema an absent rating means no rated
-  view, not missing data.
-- A **33-bedroom outlier** was kept in the full dataset but excluded from the
-  bedroom ANOVA. It's a legitimate record, but as a group of one it distorts
+- `view` came in as mixed text and numeric, so I standardized it to integer.
+  Blanks were recoded as 0, since in this schema an absent rating means no
+  rated view, not missing data.
+- A 33-bedroom outlier stayed in the full dataset but got excluded from the
+  bedroom ANOVA. It is a legitimate record, but as a group of one it distorts
   the group means the test depends on.
-- Renovation-year analysis was restricted to the 845 renovated homes. Including
-  19,592 zeros would have measured the difference between renovated and
-  never-renovated properties while appearing to measure the effect of
+- Renovation year analysis was restricted to the 845 renovated homes. Including
+  the 19,592 zeros would have measured the difference between renovated and
+  never-renovated properties while looking like it measured the effect of
   renovation date.
 
 ## Approach
@@ -61,21 +62,20 @@ Five hypothesis tests, each matched to the shape of the variable:
 | Simple linear regression | How much does renovation year predict price? |
 | Welch's t-test | Do waterfront properties sell for more? |
 
-Welch's rather than Student's t-test, because 138 waterfront properties against
-20,299 others violates the equal-variance assumption badly enough to matter.
+Welch's rather than Student's, because 138 waterfront properties against 20,299
+others breaks the equal variance assumption badly enough to matter.
 
-A multiple regression then combined the five strongest predictors — living
-area, grade, view, condition, and bathrooms.
+Then a multiple regression combining the five strongest predictors: living
+area, grade, view, condition and bathrooms.
 
-**All five null hypotheses were rejected at α = .05.** Which turns out to be
-the least interesting thing about the results.
+All five null hypotheses were rejected at α = .05. That turns out to be the
+least interesting thing about the results.
 
 ## Findings
 
-**Living area is the single strongest predictor.** Interior square footage
-alone explains 49% of price variation (R² = 0.489, r = 0.70), with each
-additional square foot adding roughly **$281** to predicted price. Nothing else
-is close.
+**Living area is the strongest single predictor.** Interior square footage on
+its own explains 49% of price variation (R² = 0.489, r = 0.70), and each extra
+square foot adds about $281 to the predicted price. Nothing else comes close.
 
 | Predictor | r |
 |---|---|
@@ -88,36 +88,35 @@ is close.
 | Lot size | 0.09 |
 | Condition | 0.03 |
 
-**Grade and view carry the largest per-unit effects.** In the five-variable
-model, each construction grade level adds **$101,386** and each view rating
-level adds **$97,754** — an order of magnitude above what bedroom count or
-condition contribute. Together the five predictors reach **R² = 0.578**, up
-from 0.489 for living area alone.
+**Grade and view have the biggest per-unit effects.** In the five-variable
+model each construction grade level adds $101,386 and each view rating level
+adds $97,754. That is roughly ten times what bedroom count or condition
+contribute. The five predictors together reach R² = 0.578, up from 0.489 for
+living area alone.
 
-**Waterfront access is a different market.** 138 properties — 0.68% of the
-dataset — average **$1,762,357** against **$539,634** for everything else. A
-227% premium, with Cohen's d = 1.42, an effect size large enough that the two
-groups barely overlap. Waterfront homes aren't priced at a premium so much as
-priced on a separate scale.
+**Waterfront is basically a separate market.** 138 properties, 0.68% of the
+dataset, average $1,762,357 against $539,634 for everything else. That is a
+227% premium with a Cohen's d of 1.42, which is a large enough effect size that
+the two groups barely overlap.
 
-**And the finding that matters most: significance is not importance.**
+**The finding I think matters most is that significance is not importance.**
 
 Condition rating produced a statistically significant ANOVA result. It also
-explains **less than 1% of price variation** (η² = 0.007), and correlates with
-price at r = 0.03. Renovation year is likewise significant and accounts for
-under 2% of variance among renovated homes.
+explains less than 1% of price variation (η² = 0.007) and correlates with price
+at r = 0.03. Renovation year is also significant and accounts for under 2% of
+variance among renovated homes.
 
-Both cleared the significance bar because n = 20,437. At that sample size,
-almost any non-zero difference will reach p < .05 — significance testing
-answers "is this difference real?" and says nothing about "is it big enough to
-act on?" Reporting condition as a driver of home prices because it passed a
-hypothesis test would be technically defensible and practically wrong.
+Both cleared the significance bar because n = 20,437. At that sample size
+almost any difference that is not exactly zero will come back under p < .05.
+Significance testing answers whether a difference is real. It says nothing
+about whether the difference is big enough to do anything with. Reporting
+condition as a driver of home prices because it passed a hypothesis test would
+be technically defensible and practically wrong.
 
-The effect sizes are what separate the two: η² = 0.007 for condition against
-Cohen's d = 1.42 for waterfront. Same α, same dataset, entirely different
-answers.
+Effect size is what separates them. η² = 0.007 for condition against Cohen's d
+= 1.42 for waterfront. Same α, same dataset, completely different answers.
 
-**Model projections.** Applying the five-variable model to representative
+**Model projections.** The five-variable model applied to four representative
 property profiles:
 
 | Profile | Predicted price |
@@ -129,15 +128,15 @@ property profiles:
 
 ## Next steps
 
-- **Add geography.** Zip code and school district are the obvious omission, and
-  the likely reason R² stops at 0.578. Their absence is why this analysis can
-  describe what a house contributes to its price but not what its location
-  does.
+- **Add geography.** Zip code and school district are the obvious gap, and
+  probably the reason R² stops at 0.578. Their absence is why this can describe
+  what a house contributes to its price but not what its location does.
 - **Log-transform price.** The distribution is right-skewed, which makes
-  predictions least reliable exactly where the dollar errors are largest.
-- **Test interaction terms.** Grade × view is the obvious candidate — a high
-  construction grade on a waterfront lot plausibly compounds rather than adds.
-- **Treat condition ratings as suspect.** They're assessor-assigned and
-  subjective, so inconsistent application across assessors may be attenuating a
-  real effect rather than revealing its absence. Worth checking whether the
-  weakness is in the variable or in the measurement.
+  predictions least reliable in exactly the range where the dollar errors are
+  biggest.
+- **Test interaction terms.** Grade by view is the obvious one. A high
+  construction grade on a waterfront lot probably compounds rather than adds.
+- **Treat condition ratings as suspect.** They are assessor-assigned and
+  subjective, so inconsistent application across assessors could be hiding a
+  real effect rather than showing there isn't one. Worth checking whether the
+  weakness is in the variable or in how it gets measured.
