@@ -211,13 +211,13 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 <section id="problem" class="level2">
 <h2 class="anchored" data-anchor-id="problem">Problem</h2>
-<p>Online courses lose students quietly. By the time someone formally withdraws, the disengagement has usually been visible in their behavior for weeks — but nobody is watching the right signal, and the intervention window has closed.</p>
-<p>The scale of the problem in this dataset is the reason it’s worth solving: <strong>52.8% of student-course records ended in failure or withdrawal.</strong> Withdrawals alone accounted for 31.2%.</p>
-<p>A published study on the same data — Al-Azazi &amp; Ghurab (2023) — used an ANN-LSTM on clickstream data and reported roughly 70% accuracy. That gave us both a bar to clear and a question worth asking: was the deep architecture buying anything a simpler model couldn’t?</p>
+<p>Online courses lose students, and usually the disengagement shows up in the data for weeks before anyone formally withdraws. By the time the withdrawal is official there is nothing left to do about it.</p>
+<p>The scale of the problem in this dataset is why it is worth solving. Over half of all student-course records, 52.8%, ended in a fail or a withdrawal. Withdrawals alone were 31.2%.</p>
+<p>A published study on the same data, Al-Azazi and Ghurab (2023), used an ANN-LSTM on clickstream data and got about 70% accuracy. That gave us a number to beat and a question worth asking. Was the deep architecture actually buying anything a simpler model could not get?</p>
 </section>
 <section id="data" class="level2">
 <h2 class="anchored" data-anchor-id="data">Data</h2>
-<p>The Open University Learning Analytics Dataset — anonymized records across five tables, joined to one row per student-course enrollment.</p>
+<p>The Open University Learning Analytics Dataset. Five tables, joined down to one row per student-course enrollment.</p>
 <table class="caption-top table">
 <thead>
 <tr class="header">
@@ -248,16 +248,17 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </tr>
 </tbody>
 </table>
-<p><strong>The join had to be built carefully.</strong> Anchoring on <code>studentInfo</code> and left-joining the aggregated VLE data preserved all 32,593 records — an inner join would have silently dropped exactly the students who never logged in, which is the population the model most needs to see. Null click counts were filled with 0, because in this schema a null means no activity, not missing data.</p>
-<p>The same reasoning applied to assessments. <strong>6,750 students had no assessment record at all</strong>, most of them withdrawals who left before any graded work came due. Rather than drop them, we kept them with an average score of 0 and flagged them with a <code>no_assessment_record</code> indicator — the absence of graded work is itself a strong risk signal, and discarding it would have thrown away the clearest cases.</p>
+<p>The join took a few tries to get right. An earlier version of the notebook used the VLE aggregation table as the left side of the merge, which dropped every student with zero clicks and left us with 7,354 rows. I rebuilt it anchored on <code>studentInfo</code> with left joins, which keeps all 32,593 records. Null click counts were filled with 0, because in this schema a null means the student had no activity, not that the data is missing.</p>
+<p>Assessments had the same problem. 6,750 students have no assessment record at all, and most of them are withdrawals who left before any graded work was due. I kept them with an average score of 0 and flagged them with a <code>no_assessment_record</code> column, because not having any graded work is itself a risk signal. Dropping them would have thrown out the clearest cases.</p>
+<p>A few other fixes worth noting. <code>score</code> came in as an object dtype because of non-numeric strings in the source CSV, so I converted it to float before any analysis. <code>assessment_type</code> had the string “None” instead of an actual null for 597 students, so those were converted before aggregation. And 55 students did have an assessment record but submitted no score, which is a different thing from the 6,750 above and gets captured in <code>non_submission_rate</code>.</p>
 <p><strong>Target:</strong> <code>at_risk</code>, a binary flag for a final result of Fail or Withdrawn.</p>
-<p><strong>Features (16):</strong> <code>total_clicks</code>, <code>registration_latency</code>, four assessment score averages (overall, TMA, CMA, Exam), <code>non_submission_rate</code>, <code>no_assessment_record</code>, <code>studied_credits</code>, <code>num_of_prev_attempts</code>, and demographic context — gender, highest education, IMD band, age band, disability, presentation.</p>
+<p><strong>Features (16):</strong> <code>total_clicks</code>, <code>registration_latency</code>, four assessment score averages (overall, TMA, CMA, Exam), <code>non_submission_rate</code>, <code>no_assessment_record</code>, <code>studied_credits</code>, <code>num_of_prev_attempts</code>, and demographics: gender, highest education, IMD band, age band, disability, presentation.</p>
 </section>
 <section id="approach" class="level2">
 <h2 class="anchored" data-anchor-id="approach">Approach</h2>
-<p>Two models, deliberately, so the comparison meant something.</p>
-<p><strong>Decision Tree (baseline).</strong> Interpretable, and it establishes whether the signal exists before adding complexity. Tuned with <code>GridSearchCV</code> over depth, leaf size, split criterion, and class weighting — 5-fold cross-validation scored on weighted F1.</p>
-<p><strong>Random Forest (optimized).</strong> Same cross-validation scheme, but the full grid ran to 108 combinations and was taking too long to iterate on, so I switched to <code>RandomizedSearchCV</code> sampling 20 combinations. Even then, tuning took about 12 minutes per run.</p>
+<p>Two models, so the comparison would mean something.</p>
+<p><strong>Decision Tree as the baseline.</strong> It is interpretable, and it tells you whether the signal is there at all before you add complexity. Tuned with <code>GridSearchCV</code> over depth, leaf size, split criterion and class weighting, with 5-fold cross validation scored on weighted F1.</p>
+<p><strong>Random Forest as the optimized model.</strong> Same cross validation setup, but the full grid came to 108 combinations and was taking too long to iterate on. I switched to <code>RandomizedSearchCV</code> sampling 20 combinations instead. It still took about 12 minutes per run on my machine, so budget for that if you run the notebook yourself.</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>rf_param_grid <span class="op">=</span> {</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>    <span class="st">'n_estimators'</span>:     [<span class="dv">100</span>, <span class="dv">200</span>, <span class="dv">500</span>],</span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>    <span class="st">'max_depth'</span>:        [<span class="dv">10</span>, <span class="dv">20</span>, <span class="va">None</span>],</span>
@@ -271,11 +272,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>    rf_param_grid, n_iter<span class="op">=</span><span class="dv">20</span>, cv<span class="op">=</span><span class="dv">5</span>,</span>
 <span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>    scoring<span class="op">=</span><span class="st">'f1_weighted'</span>, n_jobs<span class="op">=-</span><span class="dv">1</span>, random_state<span class="op">=</span><span class="dv">42</span></span>
 <span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p><strong>On class imbalance:</strong> rather than resampling, I put <code>class_weight</code> into the search grid and let cross-validation decide whether reweighting helped, then stratified the 80/20 split so both sets preserved the base rate. Weighted F1 as the scoring metric kept the search from optimizing into the majority class.</p>
+<p>Best parameters came out at 500 trees and a minimum leaf size of 1, with a cross validated weighted F1 of 0.8841.</p>
+<p>On class imbalance: the split is about 53% at risk to 47% not at risk, which is close enough to even that resampling was not necessary. I put <code>class_weight</code> into the search grid instead and let cross validation decide whether reweighting helped. The train and test split was stratified so both sets keep the same balance.</p>
 </section>
 <section id="findings" class="level2">
 <h2 class="anchored" data-anchor-id="findings">Findings</h2>
-<p><strong>Random Forest reached 88.9% accuracy, 18.9 percentage points above the ANN-LSTM benchmark.</strong></p>
+<p><strong>The Random Forest got 88.9% accuracy, 18.9 percentage points above the ANN-LSTM benchmark.</strong></p>
 <table class="caption-top table">
 <thead>
 <tr class="header">
@@ -302,38 +304,38 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <td>88.9%</td>
 </tr>
 <tr class="odd">
-<td>ANN-LSTM, Al-Azazi &amp; Ghurab (2023)</td>
+<td>ANN-LSTM, Al-Azazi and Ghurab (2023)</td>
 <td>~70.0%</td>
-<td>—</td>
-<td>—</td>
-<td>—</td>
+<td></td>
+<td></td>
+<td></td>
 </tr>
 </tbody>
 </table>
-<p>The deep architecture wasn’t buying accuracy here. That matters practically: a Random Forest is faster to train, cheaper to run, and legible to the advisors who’d have to act on its output.</p>
-<p><strong>The two-point gain over the baseline is 56 students.</strong> The Random Forest produced 292 false negatives against the Decision Tree’s 348 — meaning 56 at-risk students per cohort who get support under one model and are missed entirely under the other. Small margins in the metrics table are not small in the population they describe.</p>
-<p><strong>Feature importance told the more useful story.</strong> The Decision Tree leaned on <code>total_clicks</code> for 52.3% of its importance, branching on click volume before considering anything else. The Random Forest distributed the weight far more evenly:</p>
+<p>So the deep architecture was not buying accuracy here. That matters in practice, because a Random Forest trains faster, costs less to run, and produces output an advisor can actually read.</p>
+<p><strong>The two point gain over the baseline works out to 56 students.</strong> The Random Forest had 292 false negatives against the Decision Tree’s 348. I was hoping the difference would be bigger, but 56 students per cohort who get support under one model and get missed entirely under the other is still a real difference. It puts a two point gap in better perspective.</p>
+<p><strong>Click volume is the strongest predictor, and it is not close.</strong> The Decision Tree put 52.3% of its importance on <code>total_clicks</code> and branched on it before considering anything else. The Random Forest spread the weight out a lot more:</p>
 <ul>
-<li><code>total_clicks</code> alone — 27.1%</li>
-<li>Assessment scores combined — ~50.2%</li>
-<li>Demographic and contextual variables — ~22.7%</li>
+<li><code>total_clicks</code> alone: 27.1%</li>
+<li>Assessment scores combined: about 50.2%</li>
+<li>Demographic and contextual variables: about 22.7%</li>
 </ul>
-<p>That redistribution is the argument for multi-source features. No single assessment dominates; it’s the accumulating pattern that carries the signal, and the ensemble found interactions the single tree collapsed into one variable.</p>
-<p><strong>Two findings ran against expectation.</strong> Registration timing was nearly worthless as a predictor (0.048 importance in the Random Forest, 0.004 in the Decision Tree) — and withdrawn students had actually registered <em>earliest</em>, at 78 days before start. Early registration signals intention, not commitment.</p>
-<p>And the engagement gap was blunt: students who passed averaged around 1,922 clicks, students who failed 652, students who withdrew 314. <strong>Below roughly 650 total clicks, outcomes skew heavily toward failure or withdrawal</strong> — a threshold an institution could act on without any model at all.</p>
-<p>The practical implication: this needs no new infrastructure. Click counts and assessment scores are already logged by every VLE by default.</p>
+<p>That redistribution is the argument for pulling features from more than one source. No single assessment dominates. It is the pattern across all of them that carries the signal, and the ensemble found interactions the single tree collapsed into one variable.</p>
+<p>The raw engagement gap is blunt. Students who passed averaged about 1,922 clicks. Students who failed averaged 652. Students who withdrew averaged 314. Below roughly 650 total clicks, outcomes skew heavily toward failure or withdrawal. That is a threshold an institution could act on without any model at all, at defined checkpoints like the end of a week or a course chapter.</p>
+<p><strong>Registration timing turned out to be nearly worthless.</strong> It scored 0.048 importance in the Random Forest and 0.004 in the Decision Tree. On top of that, withdrawn students had registered the earliest on average, at 78 days before the course start, not the latest like I expected. Early registration seems to show intention rather than commitment. Schools should not use registration timing on its own as an early warning signal.</p>
+<p><strong>Exams are the hardest assessment type.</strong> Mean scores were 65.6 for exams, 72.6 for TMAs and 81.0 for CMAs. Non-submission only shows up on TMAs at all, at 0.18%, while CMAs and exams sit at zero. So a small group of students abandons TMAs specifically. TMAs are more open ended than the auto-graded CMAs and probably more demanding, though I cannot prove that from this data. If an institution wanted one place to put intervention money, exam preparation looks like the highest impact option.</p>
+<p><strong>Demographics move risk in expected directions.</strong> Students with no formal qualifications are at risk at 70.3% against 34.5% for postgraduate students. Younger students are at higher risk, 54.9% for under 35 against 38.4% for 55 and over. IMD band, which is a UK measure of local socioeconomic deprivation, runs from 64.8% in the lowest decile to 42.5% in the highest. That last one suggests socioeconomic background affects outcomes on its own, separate from how much a student engages with the course.</p>
+<p>The practical takeaway is that none of this needs new infrastructure. Click counts and assessment scores are already logged by every VLE by default.</p>
 </section>
 <section id="next-steps" class="level2">
 <h2 class="anchored" data-anchor-id="next-steps">Next steps</h2>
 <ul>
-<li><strong>Time-window the model.</strong> Accuracy at end-of-course is the wrong measure — what matters is how early in the term the model reaches usable accuracy, because that’s the size of the intervention window.</li>
-<li><strong>Tune for recall over accuracy.</strong> A false positive costs an advisor an unnecessary check-in. A false negative costs a student. Those are not symmetric, and the current threshold treats them as if they were.</li>
-<li><strong>Test for equity, not just accuracy.</strong> IMD band carried independent signal. Whether students from lower bands need a different intervention — rather than just an earlier one — is a question the model raises but doesn’t answer.</li>
+<li><strong>Window the model by time.</strong> Accuracy at the end of a course is the wrong measure. What matters is how early in the term the model gets accurate enough to use, because that is the size of the window you have to intervene.</li>
+<li><strong>Tune for recall instead of accuracy.</strong> A false positive costs an advisor one unnecessary check-in. A false negative costs a student. Those are not the same, and the current threshold treats them like they are.</li>
+<li><strong>Look at equity, not just accuracy.</strong> IMD band carried independent signal. Whether students in lower bands need a different kind of intervention, rather than just an earlier one, is a question this raises and does not answer.</li>
+<li><strong>Try it on another institution’s data</strong> to see whether any of it generalizes.</li>
 </ul>
 <hr>
-<div class="metrics">
-<p><span>Coursework · ADTA 5340</span><span><a href="https://github.com/YOUR-USERNAME/REPO">Notebook on GitHub</a></span></p>
-</div>
 
 
 </section>

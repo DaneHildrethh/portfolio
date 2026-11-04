@@ -176,26 +176,26 @@ ul.task-list li input[type="checkbox"] {
 </div>
 <section id="problem" class="level2">
 <h2 class="anchored" data-anchor-id="problem">Problem</h2>
-<p>A nonprofit runs direct mail campaigns to prior donors. The arithmetic doesn’t work:</p>
+<p>A nonprofit runs direct mail campaigns to past donors. The arithmetic does not work:</p>
 <ul>
-<li>Response rate: <strong>~10%</strong></li>
-<li>Average donation from a responder: <strong>$14.50</strong></li>
-<li>Cost per mailing: <strong>$2.00</strong></li>
+<li>Response rate: about 10%</li>
+<li>Average donation from a responder: $14.50</li>
+<li>Cost per mailing: $2.00</li>
 </ul>
-<p>That’s <code>$14.50 × 0.10 − $2.00 = −$0.55</code> per contact. <strong>Mailing everyone loses 55 cents a head</strong>, every time, by design. The campaign only becomes profitable if you can tell in advance who is likely to give.</p>
-<p>Two questions, then, not one. Who will donate — and how much will they give? The first decides who gets mailed. The second decides what to budget and how to tailor the ask.</p>
+<p>That is <code>$14.50 × 0.10 − $2.00 = −$0.55</code> per contact. Mailing everyone loses 55 cents a head every time, by design. The campaign only becomes profitable if you can tell in advance who is likely to give.</p>
+<p>So there are two questions, not one. Who will donate, and how much will they give? The first decides who gets mailed. The second decides what to budget and how to tailor the ask.</p>
 </section>
 <section id="data" class="level2">
 <h2 class="anchored" data-anchor-id="data">Data</h2>
-<p>6,002 donor records across 20 attributes: region, household demographics, wealth and income indicators, and prior giving history. No missing values, no duplicate rows.</p>
-<p><code>ID</code> was dropped as an identifier. <code>sex</code> was dropped for near-zero correlation with both targets — a variable that carries no signal but adds a split dimension is noise the tree models will happily overfit to.</p>
-<p><strong>One property of this sample shapes how the results below should be read.</strong> The data was weighted-sampled to roughly 50% donors and 50% non-donors, against a real-world response rate near 10%. That’s standard practice for training a classifier — it stops the model from learning to predict “no” every time — but it means the validation set is about five times denser in donors than the population the model would actually be deployed against. The consequences are spelled out alongside the profit figures below.</p>
-<p>An IQR scan surfaced outliers across most giving variables — 511 in <code>gifl</code>, 496 in <code>lag</code>, 340 in <code>gifdol</code>. Whether to cap them turned into one of the project’s more instructive decisions.</p>
+<p>6,002 donor records across 20 attributes: region, household demographics, wealth and income indicators, and prior giving history. No missing values and no duplicate rows.</p>
+<p><code>ID</code> was dropped as an identifier. <code>sex</code> was dropped for near-zero correlation with both targets, since a variable that carries no signal but adds a split dimension is just noise for the tree models to overfit to.</p>
+<p><strong>One thing about this sample shapes how to read the results below.</strong> The data was weighted-sampled to roughly 50% donors and 50% non-donors, against a real response rate near 10%. That is standard practice for training a classifier, because it stops the model from learning to predict “no” every time. But it means the validation set is about five times denser in donors than the population the model would actually run against. I spell out the consequences alongside the profit numbers below.</p>
+<p>An IQR scan found outliers across most of the giving variables: 511 in <code>gifl</code>, 496 in <code>lag</code>, 340 in <code>gifdol</code>. Whether to cap them turned into one of the more useful decisions in the project.</p>
 </section>
 <section id="approach" class="level2">
 <h2 class="anchored" data-anchor-id="approach">Approach</h2>
-<p><strong>Two models in sequence.</strong> A classifier predicts <em>whether</em> someone donates. A regressor, trained only on actual donors, predicts <em>how much</em>. Splitting the problem this way avoids forcing one model to learn both a mostly-zero distribution and a continuous amount at the same time.</p>
-<p>Three families at each stage — a linear baseline, Random Forest, and Gradient Boosting — with <code>StandardScaler</code> applied and a stratified train/validation split.</p>
+<p><strong>Two models in sequence.</strong> A classifier predicts whether someone donates. A regressor, trained only on actual donors, predicts how much. Splitting it this way means neither model has to learn a mostly-zero distribution and a continuous amount at the same time.</p>
+<p>Three model families at each stage, a linear baseline plus Random Forest and Gradient Boosting, with <code>StandardScaler</code> applied and a stratified train and validation split.</p>
 <p><strong>Classification</strong></p>
 <table class="caption-top table">
 <thead>
@@ -210,10 +210,10 @@ ul.task-list li input[type="checkbox"] {
 <tbody>
 <tr class="odd">
 <td>Logistic Regression</td>
-<td>—</td>
+<td></td>
 <td>0.84</td>
-<td>—</td>
-<td>—</td>
+<td></td>
+<td></td>
 </tr>
 <tr class="even">
 <td>Random Forest</td>
@@ -231,7 +231,7 @@ ul.task-list li input[type="checkbox"] {
 </tr>
 </tbody>
 </table>
-<p>Gradient Boosting won on AUC, and the shape of its errors is the more useful detail: it trades 6 extra false positives for 19 fewer false negatives. For this problem that’s the right trade. A false positive wastes $2.00 on a mailing. A false negative forfeits a $14.50 donation. Those costs differ by more than 7x, so a model that leans toward over-inclusion is worth more than its accuracy alone suggests.</p>
+<p>Gradient Boosting won on AUC, but the shape of its errors is the more useful detail. It takes 6 extra false positives to get 19 fewer false negatives. For this problem that is the right trade. A false positive wastes $2.00 on a mailing. A false negative gives up a $14.50 donation. Those costs differ by more than seven times, so a model that leans toward including people is worth more than its accuracy number alone suggests.</p>
 <p><strong>Regression</strong> (donors only)</p>
 <table class="caption-top table">
 <thead>
@@ -266,46 +266,43 @@ ul.task-list li input[type="checkbox"] {
 </section>
 <section id="findings" class="level2">
 <h2 class="anchored" data-anchor-id="findings">Findings</h2>
-<p><strong>Prior gift amount was the strongest predictor, and its linear correlation hid that.</strong> The <code>gifa</code> histogram showed clear separation between donors and non-donors, but the correlation coefficient was unremarkable — a signature of a non-linear relationship. That read predicted the model ranking before any model was fit: tree-based methods should beat logistic regression, and they did, by 7 accuracy points.</p>
-<p><strong>Hyperparameter tuning made the model worse.</strong> <code>GridSearchCV</code> dropped Gradient Boosting’s AUC from 0.9717 to 0.9690. The tuned model is the one the methodology says to use; the untuned one performed better on held-out data, so that’s the one I kept.</p>
-<p><strong>Capping outliers also made it worse.</strong> Winsorizing at the 99th percentile looked prudent given the outlier counts, but confusion matrices and RMSE both degraded with it applied, so it came out. In giving data, the extreme values are frequently the most valuable donors rather than data errors — trimming the tail removes signal, not noise.</p>
-<p>Both decisions point the same way: the conventional step was tested, measured, and rejected on evidence.</p>
-<p><strong>The profit curve locates the cut-off.</strong></p>
+<p><strong>Prior gift amount was the strongest predictor, and its linear correlation hid that.</strong> The <code>gifa</code> histogram showed clear separation between donors and non-donors, but the correlation coefficient was unremarkable. That usually means a non-linear relationship. It predicted the model ranking before I fit anything: tree-based methods should beat logistic regression here, and they did by 7 accuracy points.</p>
+<p><strong>Hyperparameter tuning made the model worse.</strong> <code>GridSearchCV</code> dropped Gradient Boosting’s AUC from 0.9717 to 0.9690. The tuned model is the one the methodology says to use, but the untuned one did better on held-out data, so I kept that one.</p>
+<p><strong>Capping outliers also made it worse.</strong> Winsorizing at the 99th percentile looked sensible given the outlier counts, but confusion matrices and RMSE both got worse with it applied, so I took it back out. In giving data the extreme values are often the most valuable donors rather than errors, so trimming the tail removes signal instead of noise.</p>
+<p>Both of those point the same way. The conventional step got tested, measured and rejected on the evidence.</p>
+<p><strong>The profit curve finds the cut-off.</strong></p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><img src="images/profit-curve.png" class="img-fluid figure-img" alt="Two cumulative profit curves rising to a peak then declining, with Gradient Boosting peaking slightly higher."></p>
 <figcaption>Cumulative profit by number of contacts mailed, Random Forest vs Gradient Boosting.</figcaption>
 </figure>
 </div>
-<p>Ranking contacts by predicted probability and accumulating profit down the list produces a curve that rises, peaks, and falls. The peak is the decision.</p>
-<p><strong>Mailing the top 758 contacts — a probability threshold of 0.2493 — maximizes projected profit at $7,124</strong>, against $7,061 for Random Forest at 746 contacts. Per contact, that moves the campaign from <strong>−$0.55 under mass mailing to $9.40 under the model.</strong></p>
+<p>Ranking contacts by predicted probability and accumulating profit down the list gives a curve that rises, peaks and falls. The peak is the decision.</p>
+<p><strong>Mailing the top 758 contacts, at a probability threshold of 0.2493, maximizes projected profit at $7,124</strong>, against $7,061 for Random Forest at 746 contacts. Per contact that moves the campaign from −$0.55 under mass mailing to $9.40 under the model.</p>
 <div class="callout callout-style-default callout-note callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
 <div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Note</span>On the size of that number
+<span class="screen-reader-only">Note</span>About the size of that number
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>These figures come from a validation set that is ~50% donors, while the real response rate is ~10%. The classifier’s <em>ranking</em> is unaffected by this — ROC AUC is rank-based, and 0.9717 would hold — but the profit figures are inflated, because a real top-758 list would contain substantially fewer actual donors than this one does.</p>
-<p>Correcting for it means recalibrating the predicted probabilities by the ratio of sampling odds to population odds before computing the curve. The direction of the result survives: the model still converts a structurally unprofitable campaign into a profitable one, since the mass-mailing baseline is negative by construction. The magnitude would come down. Producing that corrected figure is the first item below, and it’s the number I’d want before recommending this to a client.</p>
+<p>These figures come from a validation set that is about 50% donors, while the real response rate is near 10%. The classifier’s ranking is not affected by this, since ROC AUC is rank-based and 0.9717 would hold. But the profit numbers are inflated, because a real top-758 list would have a lot fewer actual donors in it than this one does.</p>
+<p>Correcting it means recalibrating the predicted probabilities by the ratio of sampling odds to population odds before computing the curve. The direction of the result survives, since the mass-mailing baseline is negative by construction and the model still turns an unprofitable campaign profitable. The magnitude would come down. Producing that corrected figure is the first item below, and it is the number I would want before recommending this to a client.</p>
 </div>
 </div>
 </section>
 <section id="next-steps" class="level2">
 <h2 class="anchored" data-anchor-id="next-steps">Next steps</h2>
 <ul>
-<li><strong>Correct for the oversampling.</strong> Recalibrate probabilities against the 10% base rate and regenerate the profit curve. Until that’s done, the dollar figures are directionally right and numerically optimistic.</li>
-<li><strong>Use predicted amounts instead of a flat average.</strong> The profit curve assumes $14.50 for every donor. The regressor already predicts individual amounts — feeding those in would sharpen the optimum, and likely shift it, since high-value donors aren’t evenly distributed across the probability ranking.</li>
-<li><strong>Run SHAP on the final classifier.</strong> Feature importance would tell the nonprofit <em>which</em> donor attributes drive the score, which is what turns a ranked list into a targeting strategy.</li>
-<li><strong>Test XGBoost and LightGBM.</strong> Only three model families were compared, and the two strongest were both gradient-boosted.</li>
+<li><strong>Correct for the oversampling.</strong> Recalibrate probabilities against the 10% base rate and regenerate the profit curve. Until that is done the dollar figures are directionally right and numerically optimistic.</li>
+<li><strong>Use predicted amounts instead of a flat average.</strong> The profit curve assumes $14.50 for every donor. The regressor already predicts individual amounts, so feeding those in would sharpen the optimum and probably move it, since high-value donors are not spread evenly across the probability ranking.</li>
+<li><strong>Run SHAP on the final classifier.</strong> Feature importance would tell the nonprofit which donor attributes drive the score, which is what turns a ranked list into a targeting strategy.</li>
+<li><strong>Test XGBoost and LightGBM.</strong> Only three model families got compared, and the two strongest were both gradient-boosted.</li>
 </ul>
 <hr>
-<div class="metrics">
-<p><span><a href="https://github.com/YOUR-USERNAME/REPO">Notebook on GitHub</a></span><span>Coursework</span></p>
-</div>
 
 
 </section>

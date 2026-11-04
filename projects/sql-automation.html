@@ -178,7 +178,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <header id="title-block-header" class="quarto-title-block default">
 <div class="quarto-title">
 <h1 class="title">Reverse-engineering a locked-down gym database</h1>
-<p class="subtitle lead">Two SQL queries that replaced an hour of manual record-checking</p>
+<p class="subtitle lead">Two SQL queries that replaced an hour of manual record checking</p>
   <div class="quarto-categories">
     <div class="quarto-category">sql</div>
     <div class="quarto-category">operations</div>
@@ -210,19 +210,19 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 <section id="problem" class="level2">
 <h2 class="anchored" data-anchor-id="problem">Problem</h2>
-<p>Hydepark Gym ran on legacy management software with no reporting layer worth the name. To find members running low on prepaid visits, the manager pulled the paper sign-in sheets, then looked up each member individually in the system — three windows per person — to check their remaining balance and set a flag.</p>
-<p>That was <strong>an hour to ninety minutes per pass</strong>, done by hand, across thousands of members and thousands of logged visits. Every step was a chance to transcribe a number wrong or skip a row.</p>
-<p>Failed payments were worse: there was no way to cross-reference check-ins against payment records at all. Members with lapsed auto-pay kept training, and the problem surfaced reactively, or not at all.</p>
+<p>Hydepark Gym ran on legacy management software with no real reporting. To find members running low on prepaid visits, the manager pulled the paper sign-in sheets, then looked each member up individually in the system, opening three windows per person to check their balance and set a flag.</p>
+<p>That took an hour to an hour and a half per pass, by hand, across thousands of members and thousands of logged visits. Every step was a chance to copy a number wrong or skip a row.</p>
+<p>Failed payments were worse. There was no way to cross-reference check-ins against payment records at all, so members with lapsed auto-pay kept training and the problem only turned up by accident.</p>
 </section>
 <section id="data" class="level2">
 <h2 class="anchored" data-anchor-id="data">Data</h2>
-<p>The system exposed a SQL editor, which was the only usable entry point. It came with three constraints that shaped everything after:</p>
+<p>The system had a SQL editor, which was the only way in. It came with three constraints that shaped everything after:</p>
 <ul>
-<li><strong>SQL Server 2008.</strong> No window functions — <code>SUM() OVER (ORDER BY ...)</code>, <code>ROW_NUMBER()</code>, and CTEs in some contexts were all unavailable.</li>
+<li><strong>SQL Server 2008.</strong> No window functions. <code>SUM() OVER (ORDER BY ...)</code>, <code>ROW_NUMBER()</code> and CTEs in some contexts were all unavailable.</li>
 <li><strong>No schema browser.</strong> No table list, no column explorer, no documentation.</li>
-<li><strong>A hard cap of ~200 rows per result set.</strong> Broad scans were not an option; every query had to be narrow enough to land under the ceiling.</li>
+<li><strong>A hard cap of about 200 rows per result set.</strong> Broad scans were not an option. Every query had to be narrow enough to land under the ceiling.</li>
 </ul>
-<p>So the first task wasn’t the business problem. It was finding out what the database contained.</p>
+<p>So the first job was not the business problem. It was finding out what was in the database.</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode sql code-with-copy"><code class="sourceCode sql"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co">-- What tables exist?</span></span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> TABLE_NAME</span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="kw">FROM</span> INFORMATION_SCHEMA.<span class="kw">TABLES</span></span>
@@ -239,14 +239,14 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a><span class="kw">INNER</span> <span class="kw">JOIN</span> sys.<span class="kw">columns</span> <span class="kw">AS</span> c <span class="kw">ON</span> t.object_id <span class="op">=</span> c.object_id</span>
 <span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a><span class="kw">WHERE</span> c.name <span class="kw">LIKE</span> <span class="st">'%remaining%'</span></span>
 <span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a><span class="kw">ORDER</span> <span class="kw">BY</span> TableName;</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>That last one mattered most. Rather than guessing table names, searching the system catalog for columns matching the <em>concept</em> let me find where visit balances lived without knowing what the vendor had called anything.</p>
-<p>The map that emerged: <code>CustomerMeteredUnit</code> for visit transactions, <code>PaymentHeader</code> for dues, and a set of <code>view_</code> objects joining customer identity, recent check-ins, and account status.</p>
+<p>That last one did the most work. Instead of guessing table names, I searched the system catalog for columns matching the concept I wanted. That found where visit balances lived without my knowing what the vendor had decided to call anything.</p>
+<p>What came out of it: <code>CustomerMeteredUnit</code> for visit transactions, <code>PaymentHeader</code> for dues, and a set of <code>view_</code> objects holding customer identity, recent check-ins and account status.</p>
 </section>
 <section id="approach" class="level2">
 <h2 class="anchored" data-anchor-id="approach">Approach</h2>
-<p><strong>Query 1 — members running out of visits.</strong></p>
-<p>The catch: <code>CustomerMeteredUnit</code> stores visit units as cumulative transactions, not a current balance. A true remaining count means summing every prior row per member — a running total, which is the one thing SQL Server 2008 makes awkward.</p>
-<p>Without window functions, that becomes a correlated subquery: for each row, sum everything at or before its date.</p>
+<p><strong>Query 1, members running out of visits.</strong></p>
+<p><code>CustomerMeteredUnit</code> stores visit units as cumulative transactions, not as a current balance. So a true remaining count means summing every prior row for that member, which is a running total, which is the one thing SQL Server 2008 makes awkward.</p>
+<p>Without window functions that becomes a correlated subquery. For each row, sum everything at or before its date.</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode sql code-with-copy"><code class="sourceCode sql"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span></span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>    v.<span class="kw">ID</span>,</span>
 <span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>    v.CustName,</span>
@@ -269,9 +269,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a>     <span class="kw">WHERE</span> c2.CustomerID <span class="op">=</span> c.CustomerID</span>
 <span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a>       <span class="kw">AND</span> c2.<span class="dt">Date</span> <span class="op">&lt;=</span> c.<span class="dt">Date</span>) <span class="op">&lt;=</span> <span class="dv">3</span></span>
 <span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a><span class="kw">ORDER</span> <span class="kw">BY</span> c.<span class="dt">Date</span> <span class="kw">DESC</span>;</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>Correlated subqueries scale badly — this one runs per row. At this data volume it was fine, and the alternative was no query at all. The four-month window does double duty: it’s the business-relevant period, and it keeps the result under the 200-row cap.</p>
-<p><strong>Query 2 — catching failed payments.</strong></p>
-<p>Different shape of problem. The signal for a lapsed auto-pay isn’t in any one table; it’s the <em>contradiction between two</em> — a member still checking in, with no payment recorded in over a month.</p>
+<p>Correlated subqueries scale badly, since this one runs once per row. At this data volume it was fine, and the alternative was no query at all. The four month window does two jobs. It is the period the gym actually cares about, and it keeps the result under the 200 row cap.</p>
+<p><strong>Query 2, catching failed payments.</strong></p>
+<p>Different kind of problem. The signal for a lapsed auto-pay is not in any one table. It is the contradiction between two of them: a member still checking in, with no payment recorded in over a month.</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode sql code-with-copy"><code class="sourceCode sql"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span></span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>    v.<span class="kw">ID</span>, v.CustName, v.MembershipCategory,</span>
 <span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>    c.<span class="dt">Date</span> <span class="kw">AS</span> LastPaymentDate,</span>
@@ -291,19 +291,19 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a>  <span class="kw">AND</span> c.<span class="dt">Date</span> <span class="op">&lt;=</span> DATEADD(<span class="dt">DAY</span>, <span class="op">-</span><span class="dv">31</span>, GETDATE())</span>
 <span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a>  <span class="kw">AND</span> r.<span class="dt">Date</span> <span class="op">&gt;=</span> DATEADD(<span class="dt">DAY</span>, <span class="op">-</span><span class="dv">31</span>, GETDATE())</span>
 <span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a><span class="kw">ORDER</span> <span class="kw">BY</span> r.<span class="dt">Date</span>;</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>The <code>TotalAmount &gt; 60</code> filter separates membership dues from incidental purchases, so a member who bought a protein bar last week doesn’t read as having paid.</p>
+<p>The <code>TotalAmount &gt; 60</code> filter separates membership dues from small purchases, so a member who bought a protein bar last week does not read as having paid.</p>
 </section>
 <section id="outcome" class="level2">
 <h2 class="anchored" data-anchor-id="outcome">Outcome</h2>
-<p><strong>The low-visit check dropped from roughly an hour to about ten minutes</strong> — one query returning every workout-card member at three or fewer visits remaining, with the true balance already computed next to their name and ID. No paper cross-referencing, no per-member window-opening, and no arithmetic done by hand, which removed the error surface along with the time.</p>
-<p><strong>The payment query turned a reactive problem into a proactive one.</strong> The manager’s assessment of it was “very helpful” — it surfaced a category of issue that previously had no detection method at all, only eventual discovery.</p>
-<p>The broader result is the one I’d argue for: <strong>the constraints were the interesting part.</strong> No schema, no modern SQL, no room to scan. Every one of those pushed toward a specific technique — catalog queries instead of a browser, correlated subqueries instead of window functions, tight date filters instead of broad pulls. The work was less about writing SQL than about finding what was still possible inside a system that had been designed not to be queried.</p>
+<p><strong>The low-visit check went from about an hour to about ten minutes.</strong> One query returns every workout-card member at three or fewer visits remaining, with the true balance already calculated next to their name and ID. No paper cross-referencing, no opening three windows per person, and no arithmetic done by hand, which took out the errors along with the time.</p>
+<p><strong>The payment query turned a reactive problem into a proactive one.</strong> The manager called it very helpful. It surfaced a category of problem that previously had no detection method at all, only eventual discovery.</p>
+<p>The part I would actually argue for is that the constraints were the interesting part. No schema, no modern SQL, no room to scan. Each one of those pushed toward a specific technique: catalog queries instead of a browser, correlated subqueries instead of window functions, tight date filters instead of broad pulls. Most of the work was figuring out what was still possible inside a system that was not built to be queried.</p>
 </section>
 <section id="next-steps" class="level2">
 <h2 class="anchored" data-anchor-id="next-steps">Next steps</h2>
 <ul>
-<li><strong>Migrate off 2008.</strong> Window functions would replace both correlated subqueries and remove the per-row cost entirely.</li>
-<li><strong>Schedule it.</strong> These still run ad hoc. A stored view or scheduled report would remove the last manual step — remembering to run them.</li>
+<li><strong>Move off 2008.</strong> Window functions would replace both correlated subqueries and remove the per-row cost.</li>
+<li><strong>Schedule it.</strong> These still run ad hoc. A stored view or scheduled report would take out the last manual step, which is remembering to run them.</li>
 <li><strong>Add an expiration query.</strong> Membership end dates are the third thing being checked by hand, and the same pattern applies.</li>
 </ul>
 

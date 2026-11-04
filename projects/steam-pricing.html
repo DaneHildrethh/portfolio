@@ -176,14 +176,14 @@ ul.task-list li input[type="checkbox"] {
 </div>
 <section id="problem" class="level2">
 <h2 class="anchored" data-anchor-id="problem">Problem</h2>
-<p>Steam pricing advice is mostly folklore. Price low to reduce friction, or price high to signal quality — both are common, and both are asserted rather than measured.</p>
-<p>The question seemed simple: <strong>does a game’s price predict how well it does?</strong></p>
-<p>It turned out not to be one question. “Success” can mean how many people bought it, how much those people liked it, or how critics rated it. Those are three different variables, and price relates to each of them differently — which is the actual finding.</p>
+<p>Most Steam pricing advice is assertion. Price low so people will try it, or price high so it looks worth buying. Both get repeated a lot and neither comes with numbers.</p>
+<p>The question started simple. Does a game’s price predict how well it does?</p>
+<p>It turned out not to be one question. Success can mean how many people bought it, how much those people liked it, or what critics gave it. Those are three different variables and price relates to each one differently. That is the actual finding.</p>
 </section>
 <section id="data" class="level2">
 <h2 class="anchored" data-anchor-id="data">Data</h2>
-<p>The Fronkon Games Steam dataset (Kaggle) — 134,206 titles with price, review counts, estimated ownership bands, genre, and Metacritic scores.</p>
-<p><strong>The cleaning removed two thirds of it, and that’s the main limitation of everything below.</strong></p>
+<p>The Fronkon Games Steam dataset from Kaggle. 134,206 titles with price, review counts, estimated ownership bands, genre and Metacritic scores.</p>
+<p><strong>Cleaning removed two thirds of it, and that is the main limitation on everything below.</strong></p>
 <table class="caption-top table">
 <thead>
 <tr class="header">
@@ -210,9 +210,9 @@ ul.task-list li input[type="checkbox"] {
 </tr>
 </tbody>
 </table>
-<p>Those cuts were necessary — a game with no owners and no reviews supports no inference about how it performed. But they mean this is a <strong>survivorship sample</strong>. The titles that failed most completely are the ones excluded, so every result here describes games that achieved at least minimal visibility, not the catalog as a whole.</p>
-<p>Two further constraints worth stating plainly. <code>estimated_owners</code> is a third-party estimate given as a range, which I collapsed to its midpoint — a coarse measure with real error. And Metacritic covers only <strong>9.3% of the analyzable set</strong> (4,124 games), dropping to 33 games in the <code>$30+</code> bucket, where confidence intervals widen accordingly.</p>
-<p>Prices were bucketed into Free, <code>$0.01–5</code>, <code>$5–15</code>, <code>$15–30</code>, and <code>$30+</code>. The distribution is itself informative:</p>
+<p>Those cuts were necessary. A game with no owners and no reviews cannot support any inference about how it performed. But it does mean this is a survivorship sample. The titles that failed hardest are the ones that got excluded, so everything here describes games that got at least some visibility, not the catalog as a whole.</p>
+<p>Two more things worth stating plainly. <code>estimated_owners</code> is a third party estimate given as a range, which I collapsed to its midpoint, so it is a rough measure with real error in it. And Metacritic only covers 9.3% of the analyzable set, 4,124 games, dropping to 33 games in the <code>$30+</code> bucket. The confidence intervals widen accordingly.</p>
+<p>Prices were bucketed into Free, <code>$0.01–5</code>, <code>$5–15</code>, <code>$15–30</code> and <code>$30+</code>. The distribution tells you something on its own:</p>
 <table class="caption-top table">
 <thead>
 <tr class="header">
@@ -252,58 +252,55 @@ ul.task-list li input[type="checkbox"] {
 </section>
 <section id="approach" class="level2">
 <h2 class="anchored" data-anchor-id="approach">Approach</h2>
-<p>Descriptive comparison across price buckets on three outcome measures: estimated ownership, player review score (positive ÷ total), and Metacritic.</p>
-<p>The obvious confound is genre — if expensive games are disproportionately Action titles from large studios, any price effect might just be a genre effect. So every comparison was repeated within the top eight primary genres before drawing conclusions.</p>
-<p>Ownership is plotted on a log scale throughout. The spread between buckets runs to an order of magnitude, and a linear axis flattens everything below the top bar into indistinguishable noise.</p>
+<p>Descriptive comparison across price buckets on three outcome measures: estimated ownership, player review score (positive divided by total), and Metacritic.</p>
+<p>The obvious confound is genre. If expensive games are mostly Action titles from large studios, then what looks like a price effect might just be a genre effect. So I repeated every comparison inside the top eight primary genres before concluding anything.</p>
+<p>Ownership is on a log scale throughout. The spread between buckets runs to about an order of magnitude, and on a linear axis everything below the top bar flattens into nothing.</p>
 </section>
 <section id="findings" class="level2">
 <h2 class="anchored" data-anchor-id="findings">Findings</h2>
-<p><strong>Ownership is U-shaped, not linear.</strong></p>
+<p><strong>Ownership dips in the middle. It does not rise with price.</strong></p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><img src="images/owners-by-price.png" class="img-fluid figure-img" alt="Bar chart showing estimated owners by price bucket on a log scale, with Free and $30+ high and $0.01-5 lowest."></p>
 <figcaption>Median estimated owners by price bucket, log scale.</figcaption>
 </figure>
 </div>
-<p>Free games perform well. <code>$30+</code> performs best, by roughly an order of magnitude over the bottom. And the worst-performing band is <code>$0.01–5</code> — which contains <strong>55.7% of the entire analyzable catalog</strong>.</p>
-<p>The most crowded price point on Steam is also the least successful one. Whether cheap pricing causes poor reach or is chosen by projects already unlikely to reach far, the data can’t say. But it argues against pricing low as a strategy for visibility, which is the more common piece of folklore.</p>
-<p>The pattern holds within genre, so it isn’t purely a composition artifact:</p>
+<p>Free games do well. <code>$30+</code> does best, by roughly an order of magnitude over the bottom. And the worst performing band is <code>$0.01–5</code>, which holds 55.7% of the whole analyzable catalog.</p>
+<p>So the most crowded price point on Steam is also the least successful one. I cannot say from this data whether cheap pricing causes poor reach or whether projects already unlikely to reach far are the ones that price cheap. Probably some of both. Either way it argues against pricing low as a way to get visibility, which is the more common piece of advice.</p>
+<p>The pattern holds inside genres too, so it is not just a composition artifact:</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img src="images/owners-by-price-genre.png" class="img-fluid figure-img" alt="Grouped bar chart showing the same U-shaped pattern repeated within each of eight genres."></p>
+<p><img src="images/owners-by-price-genre.png" class="img-fluid figure-img" alt="Grouped bar chart showing the same dip pattern repeated within each of eight genres."></p>
 <figcaption>Estimated owners by price bucket within genre.</figcaption>
 </figure>
 </div>
-<p>Action and Adventure both show the U clearly. RPG is notably flatter — RPG titles perform comparably across every price point, which sets them apart from every other genre in the set.</p>
-<p><strong>Player sentiment is nearly independent of price.</strong></p>
+<p>Action and Adventure both show it clearly. RPG is noticeably flatter. RPG titles do about the same at every price point, which makes them the odd one out in this set.</p>
+<p><strong>Player review scores barely move with price.</strong></p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><img src="images/review-score-by-price.png" class="img-fluid figure-img" alt="Bar chart showing review score percentage roughly flat across price buckets, with $30+ lowest."></p>
 <figcaption>Median review score percentage by price bucket.</figcaption>
 </figure>
 </div>
-<p>Every bucket lands between 70% and 81% positive. There is no meaningful climb with price — and <code>$30+</code> is the <strong>lowest</strong> of the five. Paying more does not predict liking it more.</p>
-<p><strong>Critics disagree with players.</strong></p>
+<p>Every bucket lands between 70% and 81% positive. There is no real climb, and <code>$30+</code> is actually the lowest of the five. Paying more does not predict liking it more.</p>
+<p><strong>Critics go the other direction.</strong></p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><img src="images/metacritic-by-price.png" class="img-fluid figure-img" alt="Bar chart showing Metacritic scores rising steadily from about 72 to about 80 as price increases."></p>
 <figcaption>Median Metacritic score by price bucket.</figcaption>
 </figure>
 </div>
-<p>Metacritic rises steadily with price, from roughly 72 in the <code>$0.01–5</code> band to about 80 at <code>$30+</code>. So as price increases, professional scores go <strong>up</strong> while player review percentages go <strong>down</strong>.</p>
-<p>That divergence is the most interesting result in the project. Critical evaluation and player satisfaction are not measuring the same thing at the premium end — plausibly because expectations scale with price, and a $60 game is graded by its buyers against a standard a $3 game never faces. The <code>$30+</code> Metacritic figure rests on only 33 games, so the size of the gap is uncertain; the direction is consistent across the better-populated buckets.</p>
+<p>Metacritic climbs steadily with price, from about 72 in the <code>$0.01–5</code> band to about 80 at <code>$30+</code>. So as price goes up, professional scores go up and player review percentages go down.</p>
+<p>That split is the most interesting thing in the project. Critics and players are not measuring the same thing at the expensive end. My guess is that expectations scale with price, so a $60 game gets graded by its buyers against a standard a $3 game never has to meet. I cannot test that here. The <code>$30+</code> Metacritic number also rests on only 33 games, so the size of the gap is uncertain even if the direction holds across the better populated buckets.</p>
 </section>
 <section id="next-steps" class="level2">
 <h2 class="anchored" data-anchor-id="next-steps">Next steps</h2>
 <ul>
-<li><strong>Recover the excluded two thirds.</strong> The 31,817 zero-owner games are the population the original question most needs. Answering it properly means treating visibility as an outcome rather than a filter.</li>
-<li><strong>Separate release year from price.</strong> Older games have had longer to accumulate owners and have usually been discounted, so year is confounded with both variables and isn’t controlled for here.</li>
-<li><strong>Test the expectations hypothesis directly.</strong> If the critic-player gap comes from price-scaled expectations, review sentiment should drop measurably after a discount. Review timestamps against price history would show it.</li>
+<li><strong>Get the excluded two thirds back.</strong> The 31,817 zero-owner games are the population the original question needs most. Answering it properly means treating visibility as an outcome instead of a filter.</li>
+<li><strong>Separate release year from price.</strong> Older games have had longer to accumulate owners and have usually been discounted, so year is tangled up with both variables and I did not control for it.</li>
+<li><strong>Test the expectations idea directly.</strong> If the critic and player gap comes from price-scaled expectations, then review sentiment should drop after a discount. Review timestamps against price history would show that.</li>
 </ul>
 <hr>
-<div class="metrics">
-<p><span><a href="https://github.com/YOUR-USERNAME/REPO">Notebook on GitHub</a></span><span>Fronkon Games dataset · Kaggle</span></p>
-</div>
 
 
 </section>
