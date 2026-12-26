@@ -8,7 +8,7 @@
 
 <meta name="dcterms.date" content="2025-09-01">
 
-<title>What actually drives home sale prices? – Dane Hildreth</title>
+<title>What drives home sale prices? – Dane Hildreth</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -43,10 +43,10 @@ ul.task-list li input[type="checkbox"] {
 <script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
 <script src="../site_libs/quarto-html/anchor.min.js"></script>
 <link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="../site_libs/quarto-html/quarto-syntax-highlighting-5ece0e4a5ffbf02e28d4d657a8c77456.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-98c7eacc04dc8a1fe11fe799e0cd156c.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-93ebc09110847e3e0d8933d3b0603e9e.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-d50401a348dd669b8e0357bc2972cc02.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -76,7 +76,7 @@ ul.task-list li input[type="checkbox"] {
 }</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&amp;family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:ital,opsz,wght@0,6..12,300..800;1,6..12,300..800&amp;family=Rubik:wght@300..800&amp;display=swap" rel="stylesheet">
 
 
 </head>
@@ -109,7 +109,7 @@ ul.task-list li input[type="checkbox"] {
 </ul>
             <ul class="navbar-nav navbar-nav-scroll ms-auto">
   <li class="nav-item compact">
-    <a class="nav-link" href="https://linkedin.com/in/YOUR-USERNAME"> <i class="bi bi-linkedin" role="img" aria-label="LinkedIn">
+    <a class="nav-link" href="https://www.linkedin.com/in/dane-hildreth/"> <i class="bi bi-linkedin" role="img" aria-label="LinkedIn">
 </i> 
 <span class="menu-text"></span></a>
   </li>  
@@ -142,13 +142,13 @@ ul.task-list li input[type="checkbox"] {
 
 <header id="title-block-header" class="quarto-title-block default">
 <div class="quarto-title">
-<h1 class="title">What actually drives home sale prices?</h1>
+<h1 class="title">What drives home sale prices?</h1>
 <p class="subtitle lead">Where statistical significance and practical importance come apart</p>
   <div class="quarto-categories">
-    <div class="quarto-category">regression</div>
-    <div class="quarto-category">anova</div>
-    <div class="quarto-category">excel</div>
-    <div class="quarto-category">real-estate</div>
+    <div class="quarto-category">Regression</div>
+    <div class="quarto-category">ANOVA</div>
+    <div class="quarto-category">Excel</div>
+    <div class="quarto-category">Real estate</div>
   </div>
   </div>
 
@@ -172,12 +172,12 @@ ul.task-list li input[type="checkbox"] {
 </header>
 
 
-<div class="metrics">
-<p><span><strong>20,437</strong> transactions</span><span><strong>R² = 0.578</strong> five-variable model</span><span>ANOVA · regression · t-test</span><span>Excel</span></p>
+<div class="summary">
+<p>This covers 20,437 home sales. A model with five variables explains 57.8% of the variation in price. I did all of it in Excel, using ANOVA, regression, and a t‑test.</p>
 </div>
 <section id="problem" class="level2">
 <h2 class="anchored" data-anchor-id="problem">Problem</h2>
-<p>“Location, location, location” is the standard answer on home prices and it is not useful as guidance. It names a category without giving you a number. So which property attributes actually move price, and by how much?</p>
+<p>“Location, location, location” is the standard answer on home prices and it is not useful as guidance. It names a category without giving you a number. So which property attributes move price, and by how much?</p>
 <p>This takes 20,437 residential sales and runs formal hypothesis tests on the question. Not just which variables correlate with price, but which differences are big enough to matter.</p>
 <p>One thing belongs up front rather than at the end. This dataset has no geographic variables. No zip code, no school district. So the analysis cannot evaluate the saying it starts with. What it can do is quantify what the structural attributes of a property contribute, with location set aside.</p>
 <p>The whole analysis was done in Excel.</p>
@@ -300,7 +300,7 @@ ul.task-list li input[type="checkbox"] {
 </table>
 <p><strong>Grade and view have the biggest per-unit effects.</strong> In the five-variable model each construction grade level adds $101,386 and each view rating level adds $97,754. That is roughly ten times what bedroom count or condition contribute. The five predictors together reach R² = 0.578, up from 0.489 for living area alone.</p>
 <p><strong>Waterfront is basically a separate market.</strong> 138 properties, 0.68% of the dataset, average $1,762,357 against $539,634 for everything else. That is a 227% premium with a Cohen’s d of 1.42, which is a large enough effect size that the two groups barely overlap.</p>
-<p><strong>The finding I think matters most is that significance is not importance.</strong></p>
+<p><strong>A result can be significant and still not matter much.</strong></p>
 <p>Condition rating produced a statistically significant ANOVA result. It also explains less than 1% of price variation (η² = 0.007) and correlates with price at r = 0.03. Renovation year is also significant and accounts for under 2% of variance among renovated homes.</p>
 <p>Both cleared the significance bar because n = 20,437. At that sample size almost any difference that is not exactly zero will come back under p &lt; .05. Significance testing answers whether a difference is real. It says nothing about whether the difference is big enough to do anything with. Reporting condition as a driver of home prices because it passed a hypothesis test would be technically defensible and practically wrong.</p>
 <p>Effect size is what separates them. η² = 0.007 for condition against Cohen’s d = 1.42 for waterfront. Same α, same dataset, completely different answers.</p>
@@ -754,7 +754,7 @@ ul.task-list li input[type="checkbox"] {
 <footer class="footer">
   <div class="nav-footer">
     <div class="nav-footer-left">
-<p>© 2026 Dane Hildreth</p>
+<p>Dane Hildreth, 2026</p>
 </div>   
     <div class="nav-footer-center">
       &nbsp;

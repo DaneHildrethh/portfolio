@@ -78,10 +78,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
 <script src="../site_libs/quarto-html/anchor.min.js"></script>
 <link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="../site_libs/quarto-html/quarto-syntax-highlighting-5ece0e4a5ffbf02e28d4d657a8c77456.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-98c7eacc04dc8a1fe11fe799e0cd156c.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-93ebc09110847e3e0d8933d3b0603e9e.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-d50401a348dd669b8e0357bc2972cc02.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -111,7 +111,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 }</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&amp;family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:ital,opsz,wght@0,6..12,300..800;1,6..12,300..800&amp;family=Rubik:wght@300..800&amp;display=swap" rel="stylesheet">
 
 
 </head>
@@ -144,7 +144,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </ul>
             <ul class="navbar-nav navbar-nav-scroll ms-auto">
   <li class="nav-item compact">
-    <a class="nav-link" href="https://linkedin.com/in/YOUR-USERNAME"> <i class="bi bi-linkedin" role="img" aria-label="LinkedIn">
+    <a class="nav-link" href="https://www.linkedin.com/in/dane-hildreth/"> <i class="bi bi-linkedin" role="img" aria-label="LinkedIn">
 </i> 
 <span class="menu-text"></span></a>
   </li>  
@@ -180,9 +180,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <h1 class="title">Predicting student attrition before it happens</h1>
 <p class="subtitle lead">Random Forest classification on the Open University Learning Analytics Dataset</p>
   <div class="quarto-categories">
-    <div class="quarto-category">classification</div>
-    <div class="quarto-category">education</div>
-    <div class="quarto-category">python</div>
+    <div class="quarto-category">Classification</div>
+    <div class="quarto-category">Education</div>
+    <div class="quarto-category">Python</div>
   </div>
   </div>
 
@@ -206,14 +206,14 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </header>
 
 
-<div class="metrics">
-<p><span><strong>88.9%</strong> accuracy</span><span><strong>+18.9 pts</strong> over benchmark</span><span>32,593 records</span><span>Python · scikit-learn</span></p>
+<div class="summary">
+<p>The final model reached 88.9% accuracy on 32,593 records. That is 18.9 points above the published benchmark. I built it in Python with scikit-learn.</p>
 </div>
 <section id="problem" class="level2">
 <h2 class="anchored" data-anchor-id="problem">Problem</h2>
 <p>Online courses lose students, and usually the disengagement shows up in the data for weeks before anyone formally withdraws. By the time the withdrawal is official there is nothing left to do about it.</p>
 <p>The scale of the problem in this dataset is why it is worth solving. Over half of all student-course records, 52.8%, ended in a fail or a withdrawal. Withdrawals alone were 31.2%.</p>
-<p>A published study on the same data, Al-Azazi and Ghurab (2023), used an ANN-LSTM on clickstream data and got about 70% accuracy. That gave us a number to beat and a question worth asking. Was the deep architecture actually buying anything a simpler model could not get?</p>
+<p>A published study on the same data, Al-Azazi and Ghurab (2023), used an ANN-LSTM on clickstream data and got about 70% accuracy. That gave us a number to beat. Was the deep architecture buying anything a simpler model could not get?</p>
 </section>
 <section id="data" class="level2">
 <h2 class="anchored" data-anchor-id="data">Data</h2>
@@ -312,9 +312,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </tr>
 </tbody>
 </table>
-<p>So the deep architecture was not buying accuracy here. That matters in practice, because a Random Forest trains faster, costs less to run, and produces output an advisor can actually read.</p>
+<p>So the deep architecture was not buying accuracy here. That matters in practice, because a Random Forest trains faster, costs less to run, and produces output an advisor can read.</p>
 <p><strong>The two point gain over the baseline works out to 56 students.</strong> The Random Forest had 292 false negatives against the Decision Tree’s 348. I was hoping the difference would be bigger, but 56 students per cohort who get support under one model and get missed entirely under the other is still a real difference. It puts a two point gap in better perspective.</p>
-<p><strong>Click volume is the strongest predictor, and it is not close.</strong> The Decision Tree put 52.3% of its importance on <code>total_clicks</code> and branched on it before considering anything else. The Random Forest spread the weight out a lot more:</p>
+<p><strong>Click volume is the strongest predictor.</strong> The Decision Tree put 52.3% of its importance on <code>total_clicks</code> and branched on it before considering anything else. The Random Forest spread the weight out a lot more:</p>
 <ul>
 <li><code>total_clicks</code> alone: 27.1%</li>
 <li>Assessment scores combined: about 50.2%</li>
@@ -750,7 +750,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <footer class="footer">
   <div class="nav-footer">
     <div class="nav-footer-left">
-<p>© 2026 Dane Hildreth</p>
+<p>Dane Hildreth, 2026</p>
 </div>   
     <div class="nav-footer-center">
       &nbsp;

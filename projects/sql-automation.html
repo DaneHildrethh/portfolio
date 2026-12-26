@@ -78,10 +78,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
 <script src="../site_libs/quarto-html/anchor.min.js"></script>
 <link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="../site_libs/quarto-html/quarto-syntax-highlighting-5ece0e4a5ffbf02e28d4d657a8c77456.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-98c7eacc04dc8a1fe11fe799e0cd156c.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-93ebc09110847e3e0d8933d3b0603e9e.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-d50401a348dd669b8e0357bc2972cc02.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -111,7 +111,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 }</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&amp;family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:ital,opsz,wght@0,6..12,300..800;1,6..12,300..800&amp;family=Rubik:wght@300..800&amp;display=swap" rel="stylesheet">
 
 
 </head>
@@ -144,7 +144,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </ul>
             <ul class="navbar-nav navbar-nav-scroll ms-auto">
   <li class="nav-item compact">
-    <a class="nav-link" href="https://linkedin.com/in/YOUR-USERNAME"> <i class="bi bi-linkedin" role="img" aria-label="LinkedIn">
+    <a class="nav-link" href="https://www.linkedin.com/in/dane-hildreth/"> <i class="bi bi-linkedin" role="img" aria-label="LinkedIn">
 </i> 
 <span class="menu-text"></span></a>
   </li>  
@@ -180,8 +180,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <h1 class="title">Reverse-engineering a locked-down gym database</h1>
 <p class="subtitle lead">Two SQL queries that replaced an hour of manual record checking</p>
   <div class="quarto-categories">
-    <div class="quarto-category">sql</div>
-    <div class="quarto-category">operations</div>
+    <div class="quarto-category">SQL</div>
+    <div class="quarto-category">Operations</div>
   </div>
   </div>
 
@@ -205,12 +205,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </header>
 
 
-<div class="metrics">
-<p><span><strong>~60 min → ~10 min</strong> per run</span><span>SQL Server 2008</span><span>2 production queries</span><span>Thousands of members</span></p>
+<div class="summary">
+<p>I wrote two queries on SQL Server 2008. One cut the check for members low on visits from about 60 minutes to about 10. The other finds members with failed payments.</p>
 </div>
 <section id="problem" class="level2">
 <h2 class="anchored" data-anchor-id="problem">Problem</h2>
-<p>Hydepark Gym ran on legacy management software with no real reporting. To find members running low on prepaid visits, the manager pulled the paper sign-in sheets, then looked each member up individually in the system, opening three windows per person to check their balance and set a flag.</p>
+<p>Hyde Park Gym ran on legacy management software with no real reporting. To find members running low on prepaid visits, the manager pulled the paper sign-in sheets, then looked each member up individually in the system, opening three windows per person to check their balance and set a flag.</p>
 <p>That took an hour to an hour and a half per pass, by hand, across thousands of members and thousands of logged visits. Every step was a chance to copy a number wrong or skip a row.</p>
 <p>Failed payments were worse. There was no way to cross-reference check-ins against payment records at all, so members with lapsed auto-pay kept training and the problem only turned up by accident.</p>
 </section>
@@ -269,7 +269,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a>     <span class="kw">WHERE</span> c2.CustomerID <span class="op">=</span> c.CustomerID</span>
 <span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a>       <span class="kw">AND</span> c2.<span class="dt">Date</span> <span class="op">&lt;=</span> c.<span class="dt">Date</span>) <span class="op">&lt;=</span> <span class="dv">3</span></span>
 <span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a><span class="kw">ORDER</span> <span class="kw">BY</span> c.<span class="dt">Date</span> <span class="kw">DESC</span>;</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>Correlated subqueries scale badly, since this one runs once per row. At this data volume it was fine, and the alternative was no query at all. The four month window does two jobs. It is the period the gym actually cares about, and it keeps the result under the 200 row cap.</p>
+<p>Correlated subqueries scale badly, since this one runs once per row. At this data volume it was fine, and the alternative was no query at all. The four month window does two jobs. It is the period the gym cares about, and it keeps the result under the 200 row cap.</p>
 <p><strong>Query 2, catching failed payments.</strong></p>
 <p>Different kind of problem. The signal for a lapsed auto-pay is not in any one table. It is the contradiction between two of them: a member still checking in, with no payment recorded in over a month.</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode sql code-with-copy"><code class="sourceCode sql"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span></span>
@@ -296,8 +296,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <section id="outcome" class="level2">
 <h2 class="anchored" data-anchor-id="outcome">Outcome</h2>
 <p><strong>The low-visit check went from about an hour to about ten minutes.</strong> One query returns every workout-card member at three or fewer visits remaining, with the true balance already calculated next to their name and ID. No paper cross-referencing, no opening three windows per person, and no arithmetic done by hand, which took out the errors along with the time.</p>
-<p><strong>The payment query turned a reactive problem into a proactive one.</strong> The manager called it very helpful. It surfaced a category of problem that previously had no detection method at all, only eventual discovery.</p>
-<p>The part I would actually argue for is that the constraints were the interesting part. No schema, no modern SQL, no room to scan. Each one of those pushed toward a specific technique: catalog queries instead of a browser, correlated subqueries instead of window functions, tight date filters instead of broad pulls. Most of the work was figuring out what was still possible inside a system that was not built to be queried.</p>
+<p><strong>The payment query let the manager catch failed payments early.</strong> The manager called it very helpful. It surfaced a category of problem that previously had no detection method at all, only eventual discovery.</p>
+<p>I liked working around the limits. No schema, no modern SQL, no room to scan. Each one of those pushed toward a specific technique: catalog queries instead of a browser, correlated subqueries instead of window functions, tight date filters instead of broad pulls. Most of the work was figuring out what was still possible inside a system that was not built to be queried.</p>
 </section>
 <section id="next-steps" class="level2">
 <h2 class="anchored" data-anchor-id="next-steps">Next steps</h2>
@@ -720,7 +720,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <footer class="footer">
   <div class="nav-footer">
     <div class="nav-footer-left">
-<p>© 2026 Dane Hildreth</p>
+<p>Dane Hildreth, 2026</p>
 </div>   
     <div class="nav-footer-center">
       &nbsp;
