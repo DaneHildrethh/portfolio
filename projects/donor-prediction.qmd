@@ -2,11 +2,11 @@
 title: "Finding the donors most likely to give again"
 subtitle: "A two-stage model that turns a loss-making mail campaign into a profitable one"
 date: 2025-08-01
-categories: [classification, regression, nonprofit]
+categories: [Classification, Regression, Nonprofit]
 ---
 
-::: {.metrics}
-<span><strong>0.9717</strong> ROC AUC</span><span><strong>−$0.55 → $9.40</strong> per contact, validation</span><span>6,002 records</span><span>Gradient Boosting</span>
+::: {.summary}
+Gradient Boosting did best, with a ROC AUC of 0.9717 on 6,002 donor records. On the validation set, each mailing went from losing $0.55 to making $9.40.
 :::
 
 ## Problem
@@ -22,7 +22,7 @@ That is `$14.50 × 0.10 − $2.00 = −$0.55` per contact. Mailing everyone lose
 cents a head every time, by design. The campaign only becomes profitable if you
 can tell in advance who is likely to give.
 
-So there are two questions, not one. Who will donate, and how much will they
+There are two questions. Who will donate, and how much will they
 give? The first decides who gets mailed. The second decides what to budget and
 how to tailor the ask.
 
@@ -41,7 +41,7 @@ was weighted-sampled to roughly 50% donors and 50% non-donors, against a real
 response rate near 10%. That is standard practice for training a classifier,
 because it stops the model from learning to predict "no" every time. But it
 means the validation set is about five times denser in donors than the
-population the model would actually run against. I spell out the consequences
+population the model would run against. I spell out the consequences
 alongside the profit numbers below.
 
 An IQR scan found outliers across most of the giving variables: 511 in `gifl`,

@@ -2,11 +2,11 @@
 title: "Does price predict success on Steam?"
 subtitle: "Three definitions of success, three different answers"
 date: 2025-11-01
-categories: [games, eda, python]
+categories: [Games, Exploratory analysis, Python]
 ---
 
-::: {.metrics}
-<span><strong>134,206</strong> games examined</span><span><strong>44,494</strong> analyzable</span><span>Pandas · Seaborn</span><span>Kaggle</span>
+::: {.summary}
+I started with 134,206 games from Kaggle. 44,494 of them had enough data to analyze. I used Pandas and Seaborn.
 :::
 
 ## Problem
@@ -104,7 +104,7 @@ in this set.
 ![Median review score percentage by price bucket.](images/review-score-by-price.png){fig-alt="Bar chart showing review score percentage roughly flat across price buckets, with $30+ lowest."}
 
 Every bucket lands between 70% and 81% positive. There is no real climb, and
-`$30+` is actually the lowest of the five. Paying more does not predict liking
+`$30+` is the lowest of the five. Paying more does not predict liking
 it more.
 
 **Critics go the other direction.**

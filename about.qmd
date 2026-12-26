@@ -5,7 +5,7 @@ anchor-sections: false
 ---
 
 ::: {.lede}
-I work at the intersection of creative production, data, and design. In practice, I've shipped mobile and PC games, built data pipelines, and most recently joined CatFace as a Production Assistant, supporting content production for YouTube channels with over 28 million subscribers.
+I've shipped mobile and PC games, built data pipelines, and most recently joined CatFace as a Production Assistant, supporting content production for YouTube channels with over 28 million subscribers.
 :::
 
 ## Background
@@ -13,9 +13,8 @@ I work at the intersection of creative production, data, and design. In practice
 I came to analytics from production. Before I began my Master's degree in Data Analytics I worked in production and visual design on multiple shipped games including Silent Hill: Ascension, and Merchant Heroes. During this time I also worked in television development. That job was mostly taking a large pile of unclear material and turning it into something a room could decide on, which translated well to how I approach data.
 
 I'm finishing an MS in Advanced Data Analytics at the University of North Texas
-In Spring 2028. I also still take freelance illustration and motion graphics work. For me, that
-isn't a separate hobby but rather the same skill as building a
-chart someone can read at a glance, just in a different field.
+in Spring 2028. I also still take freelance illustration and motion graphics work. It uses the same skill as
+making a chart that's easy to read.
 
 I'm currently looking for analytics roles in games and
 entertainment.

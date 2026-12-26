@@ -4,7 +4,7 @@ project:
 
 website:
   title: "Dane Hildreth"
-  description: "Data analyst working in games and entertainment."
+  description: "Data analyst with a background in game and television production."
   navbar:
     left:
       - href: index.qmd
@@ -13,10 +13,10 @@ website:
         text: About
     right:
       - icon: linkedin
-        href: https://linkedin.com/in/YOUR-USERNAME
+        href: https://www.linkedin.com/in/dane-hildreth/
         aria-label: LinkedIn
   page-footer:
-    left: "© 2026 Dane Hildreth"
+    left: "Dane Hildreth, 2026"
     right: "Built with [Quarto](https://quarto.org)"
 
 format:
@@ -33,7 +33,7 @@ format:
       text: |
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-        <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+        <link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:ital,opsz,wght@0,6..12,300..800;1,6..12,300..800&family=Rubik:wght@300..800&display=swap" rel="stylesheet">
 
 execute:
   freeze: auto

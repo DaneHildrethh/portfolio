@@ -2,16 +2,16 @@
 title: "Reverse-engineering a locked-down gym database"
 subtitle: "Two SQL queries that replaced an hour of manual record checking"
 date: 2026-01-01
-categories: [sql, operations]
+categories: [SQL, Operations]
 ---
 
-::: {.metrics}
-<span><strong>~60 min → ~10 min</strong> per run</span><span>SQL Server 2008</span><span>2 production queries</span><span>Thousands of members</span>
+::: {.summary}
+I wrote two queries on SQL Server 2008. One cut the check for members low on visits from about 60 minutes to about 10. The other finds members with failed payments.
 :::
 
 ## Problem
 
-Hydepark Gym ran on legacy management software with no real reporting. To find
+Hyde Park Gym ran on legacy management software with no real reporting. To find
 members running low on prepaid visits, the manager pulled the paper sign-in
 sheets, then looked each member up individually in the system, opening three
 windows per person to check their balance and set a flag.
@@ -105,7 +105,7 @@ ORDER BY c.Date DESC;
 
 Correlated subqueries scale badly, since this one runs once per row. At this
 data volume it was fine, and the alternative was no query at all. The four
-month window does two jobs. It is the period the gym actually cares about, and
+month window does two jobs. It is the period the gym cares about, and
 it keeps the result under the 200 row cap.
 
 **Query 2, catching failed payments.**
@@ -147,12 +147,11 @@ true balance already calculated next to their name and ID. No paper
 cross-referencing, no opening three windows per person, and no arithmetic done
 by hand, which took out the errors along with the time.
 
-**The payment query turned a reactive problem into a proactive one.** The
+**The payment query let the manager catch failed payments early.** The
 manager called it very helpful. It surfaced a category of problem that
 previously had no detection method at all, only eventual discovery.
 
-The part I would actually argue for is that the constraints were the
-interesting part. No schema, no modern SQL, no room to scan. Each one of those
+I liked working around the limits. No schema, no modern SQL, no room to scan. Each one of those
 pushed toward a specific technique: catalog queries instead of a browser,
 correlated subqueries instead of window functions, tight date filters instead
 of broad pulls. Most of the work was figuring out what was still possible

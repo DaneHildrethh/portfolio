@@ -2,11 +2,11 @@
 title: "Predicting student attrition before it happens"
 subtitle: "Random Forest classification on the Open University Learning Analytics Dataset"
 date: 2026-04-01
-categories: [classification, education, python]
+categories: [Classification, Education, Python]
 ---
 
-::: {.metrics}
-<span><strong>88.9%</strong> accuracy</span><span><strong>+18.9 pts</strong> over benchmark</span><span>32,593 records</span><span>Python · scikit-learn</span>
+::: {.summary}
+The final model reached 88.9% accuracy on 32,593 records. That is 18.9 points above the published benchmark. I built it in Python with scikit-learn.
 :::
 
 ## Problem
@@ -21,8 +21,7 @@ Withdrawals alone were 31.2%.
 
 A published study on the same data, Al-Azazi and Ghurab (2023), used an
 ANN-LSTM on clickstream data and got about 70% accuracy. That gave us a number
-to beat and a question worth asking. Was the deep architecture actually buying
-anything a simpler model could not get?
+to beat. Was the deep architecture buying anything a simpler model could not get?
 
 ## Data
 
@@ -118,7 +117,7 @@ ANN-LSTM benchmark.**
 
 So the deep architecture was not buying accuracy here. That matters in
 practice, because a Random Forest trains faster, costs less to run, and
-produces output an advisor can actually read.
+produces output an advisor can read.
 
 **The two point gain over the baseline works out to 56 students.** The Random
 Forest had 292 false negatives against the Decision Tree's 348. I was hoping
@@ -126,7 +125,7 @@ the difference would be bigger, but 56 students per cohort who get support
 under one model and get missed entirely under the other is still a real
 difference. It puts a two point gap in better perspective.
 
-**Click volume is the strongest predictor, and it is not close.** The Decision
+**Click volume is the strongest predictor.** The Decision
 Tree put 52.3% of its importance on `total_clicks` and branched on it before
 considering anything else. The Random Forest spread the weight out a lot more:
 

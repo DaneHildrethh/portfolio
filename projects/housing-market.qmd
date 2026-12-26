@@ -1,19 +1,19 @@
 ---
-title: "What actually drives home sale prices?"
+title: "What drives home sale prices?"
 subtitle: "Where statistical significance and practical importance come apart"
 date: 2025-09-01
-categories: [regression, anova, excel, real-estate]
+categories: [Regression, ANOVA, Excel, Real estate]
 ---
 
-::: {.metrics}
-<span><strong>20,437</strong> transactions</span><span><strong>R² = 0.578</strong> five-variable model</span><span>ANOVA · regression · t-test</span><span>Excel</span>
+::: {.summary}
+This covers 20,437 home sales. A model with five variables explains 57.8% of the variation in price. I did all of it in Excel, using ANOVA, regression, and a t‑test.
 :::
 
 ## Problem
 
 "Location, location, location" is the standard answer on home prices and it is
 not useful as guidance. It names a category without giving you a number. So
-which property attributes actually move price, and by how much?
+which property attributes move price, and by how much?
 
 This takes 20,437 residential sales and runs formal hypothesis tests on the
 question. Not just which variables correlate with price, but which differences
@@ -99,7 +99,7 @@ dataset, average $1,762,357 against $539,634 for everything else. That is a
 227% premium with a Cohen's d of 1.42, which is a large enough effect size that
 the two groups barely overlap.
 
-**The finding I think matters most is that significance is not importance.**
+**A result can be significant and still not matter much.**
 
 Condition rating produced a statistically significant ANOVA result. It also
 explains less than 1% of price variation (η² = 0.007) and correlates with price

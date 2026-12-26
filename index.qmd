@@ -13,63 +13,103 @@ and television production, doing UI design and art direction.
 The projects below are from schooling, personal interest, and even professional experiences. I aim to produce results that are actionable and informative with my work.
 :::
 
-<br>
-
-## Selected work {.unnumbered}
-
 ```{=html}
-<a class="project-row" href="projects/oulad-attrition.html">
-  <span class="eyebrow">Education · Classification</span>
-  <h3>Predicting student attrition before it happens</h3>
-  <p>A Random Forest on 32,593 online course records, 18.9 points more accurate
-  than the published ANN-LSTM benchmark. The two point gain over the simpler
-  baseline comes out to 56 more at-risk students caught per cohort.</p>
-  <div class="metrics">
-    <span><strong>88.9%</strong> accuracy</span><span><strong>+18.9 pts</strong> over benchmark</span><span>Random Forest</span>
+<div class="select">
+  <div class="select-head">
+    <span>Select a project</span>
+    <span class="count">5</span>
+    <span class="hint">↑ ↓ move</span>
   </div>
-</a>
 
-<a class="project-row" href="projects/sql-automation.html">
-  <span class="eyebrow">Operations · SQL</span>
-  <h3>Reverse-engineering a locked-down gym database</h3>
-  <p>The database had no schema browser, no window functions, and a 200-row limit
-  on results. I mapped it using system catalog queries, then wrote two reports
-  that replaced about an hour of manual record checking each week.</p>
-  <div class="metrics">
-    <span><strong>~60 min → ~10 min</strong></span><span>SQL Server 2008</span><span>2 production queries</span>
-  </div>
-</a>
+  <ul class="select-list">
+    <li>
+      <a class="entry" href="projects/oulad-attrition.html">
+        <span class="entry-body">
+          <span class="entry-name">Predicting student attrition before it happens</span>
+          <span class="entry-desc">A Random Forest on 32,593 online course records, 18.9 points
+          more accurate than the published ANN-LSTM benchmark. The two point gain over the
+          simpler baseline comes out to 56 more at-risk students caught per cohort.</span>
+          <span class="entry-tags">Education, Classification</span>
+        </span>
+        <span class="entry-stat"><b>88.9%</b><em>accuracy</em></span>
+      </a>
+    </li>
 
-<a class="project-row" href="projects/steam-pricing.html">
-  <span class="eyebrow">Games · Exploratory analysis</span>
-  <h3>Does price predict success on Steam?</h3>
-  <p>Ownership does not rise steadily with price. It dips in the middle, and the
-  price range holding most of the catalog performs worst. Critic scores and
-  player scores also disagree with each other as price goes up.</p>
-  <div class="metrics">
-    <span><strong>134,206</strong> titles</span><span>Pandas · Seaborn</span><span>Kaggle</span>
-  </div>
-</a>
+    <li>
+      <a class="entry" href="projects/sql-automation.html">
+        <span class="entry-body">
+          <span class="entry-name">Reverse-engineering a locked-down gym database</span>
+          <span class="entry-desc">The database had no schema browser, no window functions, and a
+          200-row limit on results. I mapped it using system catalog queries, then wrote two
+          reports that replaced about an hour of manual record checking each week.</span>
+          <span class="entry-tags">Operations, SQL Server 2008</span>
+        </span>
+        <span class="entry-stat"><b>10 min</b><em>down from 60</em></span>
+      </a>
+    </li>
 
-<a class="project-row" href="projects/housing-market.html">
-  <span class="eyebrow">Real estate · Regression</span>
-  <h3>What actually drives home sale prices?</h3>
-  <p>Five hypothesis tests on 20,437 sales. All five came back significant, but two
-  of the variables explain almost none of the price. With a sample this large,
-  effect size is the only way to tell which results matter.</p>
-  <div class="metrics">
-    <span><strong>R² = 0.578</strong></span><span><strong>+227%</strong> waterfront premium</span><span>ANOVA · regression</span>
-  </div>
-</a>
+    <li>
+      <a class="entry" href="projects/steam-pricing.html">
+        <span class="entry-body">
+          <span class="entry-name">Does price predict success on Steam?</span>
+          <span class="entry-desc">Ownership does not rise steadily with price. It dips in the
+          middle, and the price range holding most of the catalog performs worst. Critic scores
+          and player scores also disagree with each other as price goes up.</span>
+          <span class="entry-tags">Games, Exploratory analysis</span>
+        </span>
+        <span class="entry-stat"><b>134,206</b><em>games examined</em></span>
+      </a>
+    </li>
 
-<a class="project-row" href="projects/donor-prediction.html">
-  <span class="eyebrow">Nonprofit · Classification</span>
-  <h3>Finding the donors most likely to give again</h3>
-  <p>Mailing every donor loses 55 cents per contact. A two-stage Gradient Boosting
-  model ranks 6,002 past donors and finds the point where mailing one more person
-  starts losing money.</p>
-  <div class="metrics">
-    <span><strong>0.9717</strong> ROC AUC</span><span><strong>758</strong>-contact optimum</span><span>Gradient Boosting</span>
-  </div>
-</a>
+    <li>
+      <a class="entry" href="projects/housing-market.html">
+        <span class="entry-body">
+          <span class="entry-name">What drives home sale prices?</span>
+          <span class="entry-desc">Five hypothesis tests on 20,437 sales. All five came back
+          significant, but two of the variables explain almost none of the price. With a sample
+          this large, effect size is the only way to tell which results matter.</span>
+          <span class="entry-tags">Real estate, ANOVA and regression</span>
+        </span>
+        <span class="entry-stat"><b>+227%</b><em>waterfront premium</em></span>
+      </a>
+    </li>
+
+    <li>
+      <a class="entry" href="projects/donor-prediction.html">
+        <span class="entry-body">
+          <span class="entry-name">Finding the donors most likely to give again</span>
+          <span class="entry-desc">Mailing every donor loses 55 cents per contact. A two-stage
+          Gradient Boosting model ranks 6,002 past donors and finds the point where mailing one
+          more person starts losing money.</span>
+          <span class="entry-tags">Nonprofit, Gradient Boosting</span>
+        </span>
+        <span class="entry-stat"><b>0.9717</b><em>ROC AUC</em></span>
+      </a>
+    </li>
+  </ul>
+</div>
+
+<script>
+(function () {
+  var list = document.querySelector('.select-list');
+  if (!list) return;
+  var items = Array.prototype.slice.call(list.querySelectorAll('.entry'));
+  if (!items.length) return;
+
+  // Arrow keys only act once focus is already inside the list,
+  // so ordinary page scrolling is untouched.
+  list.addEventListener('keydown', function (e) {
+    var i = items.indexOf(document.activeElement);
+    if (i === -1) return;
+    var next = null;
+    if (e.key === 'ArrowDown') next = (i + 1) % items.length;
+    else if (e.key === 'ArrowUp') next = (i - 1 + items.length) % items.length;
+    else if (e.key === 'Home') next = 0;
+    else if (e.key === 'End') next = items.length - 1;
+    if (next === null) return;
+    e.preventDefault();
+    items[next].focus();
+  });
+})();
+</script>
 ```
